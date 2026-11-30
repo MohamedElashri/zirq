@@ -597,13 +597,13 @@ public:
 
     QColor foreground(const Cell &cell, int column, int rowCursorColumn, const QVector<Cell> &cells, bool colored) const
     {
-        QColor color{QColor::fromRgb(cell.foreground)};
+        QColor color{cell.foreground};
 
         if (colored) {
             color = Qt::white;
         } else if (isCursorCell(column, rowCursorColumn, cells) && options.focused && frame.cursorStyle == CursorStyle::Block) {
-            color = frame.background;
-        } else if (cell.flags & Selected) {
+            color = QColor{cells[rowCursorColumn].background};
+        } else if (cells[column].flags & Selected) {
             color = frame.selectionForeground.isValid() ? frame.selectionForeground : frame.background;
         }
 
@@ -650,14 +650,14 @@ public:
         qreal left{rect.left()};
 
         while (left < rect.right() - 0.0001) {
-            const int column{qBound(firstColumn, int(std::floor(left / cw)), lastColumn)};
-            const qreal right{column >= lastColumn ? rect.right() : qMin(rect.right(), (column + 1) * cw)};
+            const int column{qBound(0, int(std::floor(left / cw)), int(cells.size()) - 1)};
+            const qreal right{column == cells.size() - 1 ? rect.right() : qMin(rect.right(), (column + 1) * cw)};
 
             if (right <= left) {
                 break;
             }
 
-            const Cell &cell = cells[column];
+            const Cell &cell = cells[qBound(firstColumn, column, lastColumn)];
 
             if (!(cell.flags & Invisible) && (!(cell.flags & Blink) || options.textBlinkVisible)) {
                 const QRectF part(left, rect.y(), right - left, rect.height());
@@ -709,7 +709,7 @@ public:
             return;
         }
 
-        QColor color{QColor::fromRgb(cell.underlineColor)};
+        QColor color{cell.underlineColor};
 
         if (cell.flags & (Selected | Faint) || isCursorCell(column, rowCursorColumn, cells)) {
             color = fg;
@@ -807,11 +807,11 @@ public:
             QColor color;
 
             if (isCursorCell(column, rowCursorColumn, cells) && options.focused && frame.cursorStyle == CursorStyle::Block) {
-                color = frame.cursorColor;
+                color = frame.cursorColor.isValid() ? frame.cursorColor : QColor{cells[rowCursorColumn].foreground};
             } else if (cell.flags & Selected) {
                 color = frame.selectionBackground.isValid() ? frame.selectionBackground : frame.foreground;
             } else if (!cell.defaultBackground || (cell.flags & Inverse)) {
-                color = QColor::fromRgb(cell.background);
+                color = QColor{cell.background};
             }
 
             if (color.isValid() || row.base) {
@@ -855,8 +855,13 @@ public:
                 // Match the float coordinates used to select the raster size in the shader.
                 const QSizeF physicalSize(float(cell.width * cw) * float(options.devicePixelRatio), float(ch) * float(options.devicePixelRatio));
                 const auto sprite = atlas->symbol(cp, physicalSize, qRound(metrics.strokeWidth * options.devicePixelRatio));
-                appendGlyph(glyphs, sprite, QRectF(begin * cw, 0, cell.width * cw, ch), begin, cell.width, cells, rowCursorColumn);
-                begin += cell.width;
+
+                do {
+                    appendGlyph(glyphs, sprite, QRectF(begin * cw, 0, cell.width * cw, ch), begin, cell.width, cells, rowCursorColumn);
+                    begin += cell.width;
+                } while (begin < cells.size() && cells[begin].width == cell.width && !(cells[begin].flags & ImagePlaceholder)
+                         && singleCodepoint(cells[begin].text) == cp);
+
                 continue;
             }
 
@@ -873,7 +878,8 @@ public:
                 const Cell &next = cells[end];
 
                 // Fit icons independently of text ligatures and neighboring icons.
-                if (!next.width || next.text.isEmpty() || (next.flags & ImagePlaceholder) || (next.flags & (Bold | Italic)) != (cell.flags & (Bold | Italic))
+                if (!next.width || next.text.isEmpty() || (next.flags & ImagePlaceholder) || (next.flags & ~Selected) != (cell.flags & ~Selected)
+                    || next.foreground != cell.foreground || next.underline != cell.underline || next.underlineColor != cell.underlineColor
                     || isFontIcon(next.text) || isProceduralSymbol(singleCodepoint(next.text))) {
                     break;
                 }
@@ -1061,7 +1067,7 @@ public:
         const QPointF position{options.contentRect.topLeft() + QPointF(column * cw, frame.cursor.y() * ch)};
         const qreal width{qMax(1, int(frame.rows.at(frame.cursor.y()).at(column).width)) * cw};
         QVector<ColorQuad> quads;
-        const QColor color{frame.cursorColor};
+        const QColor color{frame.cursorColor.isValid() ? frame.cursorColor : QColor{frame.rows.at(frame.cursor.y()).at(column).foreground}};
 
         if (!options.focused || frame.cursorStyle == CursorStyle::HollowBlock) {
             quads += {QRectF(position, QSizeF(width, stroke)), color};

@@ -252,6 +252,68 @@ private Q_SLOTS:
         QVERIFY(m_settings->save());
     }
 
+    void windowPreferencesKeepExistingProfileKeys()
+    {
+        KConfigGroup appearance{m_settings->sharedConfig(), QStringLiteral("Appearance")};
+        appearance.writeEntry("UseCustomWindowSize", true);
+        appearance.writeEntry("WindowColumns", 91);
+        appearance.writeEntry("WindowRows", 22);
+        appearance.sync();
+        m_settings->read();
+        QVERIFY(m_settings->useCustomWindowSize());
+        QCOMPARE(m_settings->windowColumns(), 91);
+        QCOMPARE(m_settings->windowRows(), 22);
+        QVERIFY(m_settings->canResetBehavior());
+        QVERIFY(!m_settings->canResetAppearance());
+        m_settings->resetAppearanceDefaults();
+        QVERIFY(m_settings->useCustomWindowSize());
+
+        m_settings->setWindowColumns(85);
+        m_settings->setOpenNewInstancesInTabs(true);
+        QVERIFY(m_settings->save());
+        QCOMPARE(appearance.readEntry("WindowColumns", 0), 85);
+        const KConfigGroup behavior{m_settings->sharedConfig(), QStringLiteral("Behavior")};
+        QVERIFY(behavior.readEntry("OpenNewInstancesInTabs", false));
+        m_settings->resetBehaviorDefaults();
+        QVERIFY(!m_settings->useCustomWindowSize());
+        QVERIFY(!m_settings->openNewInstancesInTabs());
+        QCOMPARE(m_settings->windowColumns(), 110);
+        QCOMPARE(m_settings->windowRows(), 28);
+    }
+
+    void externalLaunchesUseTabPreference()
+    {
+        Kwi::WindowManager windows{m_settings.get(), m_presets.get(), m_palettes.get()};
+        const auto close = qScopeGuard([&] {
+            for (auto *window : QGuiApplication::allWindows()) {
+                if (auto *model = windows.sessions(qobject_cast<QQuickWindow *>(window)))
+                    model->closeAll(true);
+            }
+        });
+        Kwi::LaunchOptions options;
+        options.launch.command = QStringList{QStringLiteral("/bin/cat")};
+        m_settings->setOpenNewInstancesInTabs(true);
+        auto *first = windows.launchExternal(options);
+        QVERIFY(first && activateMacTestWindow(first));
+        QCOMPARE(windows.count(), 1);
+        QCOMPARE(windows.launchExternal(options), first);
+        QCOMPARE(windows.sessions(first)->count(), 2);
+        QCOMPARE(windows.count(), 1);
+
+        m_settings->setOpenNewInstancesInTabs(false);
+        auto *second = windows.launchExternal(options);
+        QVERIFY(second && second != first && activateMacTestWindow(second));
+        QCOMPARE(windows.count(), 2);
+        options.newTab = true;
+        QCOMPARE(windows.launchExternal(options), second);
+        QCOMPARE(windows.sessions(second)->count(), 2);
+
+        m_settings->setOpenNewInstancesInTabs(true);
+        options.newTab = false;
+        QVERIFY(windows.launch(options));
+        QCOMPARE(windows.count(), 3);
+    }
+
     void presetEditorSaveCopyAndDiscard()
     {
         Kwi::PresetEditor editor{m_presets.get()};

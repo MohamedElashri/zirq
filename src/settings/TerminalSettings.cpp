@@ -72,6 +72,16 @@ bool fixedWidthFamily(const QString &family)
 {
     return !family.isEmpty() && QFontDatabase::hasFamily(family) && QFontDatabase::isFixedPitch(family);
 }
+
+QString settingsPage(const KConfigSkeletonItem &item)
+{
+    const auto key = item.key();
+    if (item.group() == QLatin1String("Appearance")
+        && (key == QLatin1String("UseCustomWindowSize") || key == QLatin1String("WindowColumns") || key == QLatin1String("WindowRows"))) {
+        return QStringLiteral("Behavior");
+    }
+    return item.group();
+}
 }
 
 TerminalSettings::TerminalSettings(QObject *parent)
@@ -99,6 +109,7 @@ TerminalSettings::TerminalSettings(QObject *parent)
                                &TerminalPreferences::windowTitleFromApplicationChanged,
                                &TerminalPreferences::cursorStyleChanged,
                                &TerminalPreferences::cursorBlinkingChanged,
+                               &TerminalPreferences::openNewInstancesInTabsChanged,
                                &TerminalPreferences::confirmCloseRunningChanged,
                                &TerminalPreferences::confirmMultilinePasteChanged,
                                &TerminalPreferences::copyOnSelectChanged,
@@ -382,7 +393,7 @@ bool TerminalSettings::canResetGroup(const QString &name) const
     const auto preferences = items();
 
     return std::any_of(preferences.cbegin(), preferences.cend(), [&name](const KConfigSkeletonItem *item) {
-        return item->group() == name && !item->isImmutable() && !item->isDefault();
+        return settingsPage(*item) == name && !item->isImmutable() && !item->isDefault();
     });
 }
 
@@ -391,7 +402,7 @@ void TerminalSettings::resetGroupDefaults(const QString &name)
     const auto preferences = items();
 
     for (KConfigSkeletonItem *item : preferences) {
-        if (item->group() == name && !item->isImmutable()) {
+        if (settingsPage(*item) == name && !item->isImmutable()) {
             item->setDefault();
         }
     }

@@ -48,6 +48,7 @@ public:
     ~WindowManager() override;
 
     QQuickWindow *launch(const LaunchOptions &options);
+    QQuickWindow *launchExternal(LaunchOptions options);
     [[nodiscard]] int count() const;
     [[nodiscard]] SessionModel *sessions(const QQuickWindow *window) const;
 
