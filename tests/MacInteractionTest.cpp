@@ -334,7 +334,10 @@ private Q_SLOTS:
         m_settings->setBackgroundOpacity(1);
         m_settings->setCursorStyle(QStringLiteral("block"));
         m_session->feed("\033[2J\033[H\033[?25h\033[2 q");
-        const auto firstCell = m_view->inputMethodQuery(Qt::ImCursorRectangle).toRectF();
+        const auto minimumGrid = m_view->sizeForGrid(2, 1);
+        const auto cellSize = m_view->sizeForGrid(3, 2) - minimumGrid;
+        const qreal padding = (minimumGrid.height() - cellSize.height()) / 2;
+        const QRectF firstCell{QPointF(padding, padding), cellSize};
         const auto filledWith = [&](int column, const QColor &expected) {
             const QImage image = m_window->grabWindow();
             if (image.isNull())
