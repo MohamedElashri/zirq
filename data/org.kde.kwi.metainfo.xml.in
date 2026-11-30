@@ -33,6 +33,11 @@
   </recommends>
   <translation type="gettext">kwi</translation>
   <releases>
+    <release version="0.3.4" date="2026-11-30" type="stable">
+      <description>
+        <p>Improve terminal redraws, cursor colors and paste handling. Move window preferences to Behavior and add an option to open external launches in tabs.</p>
+      </description>
+    </release>
     <release version="0.3.3" date="2026-11-23" type="stable">
       <description>
         <p>Keep the Ko-fi tip button visible in About, add it to Help, and link to the main software catalog.</p>
