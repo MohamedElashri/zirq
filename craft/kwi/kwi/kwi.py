@@ -8,7 +8,7 @@ from Package.CMakePackageBase import CMakePackageBase
 class subinfo(info.infoclass):
     def setTargets(self):
         self.description = "Zirq terminal for Apple Silicon macOS"
-        revision = "02604b546fae229893b35550f449d8bcc54a589e"
+        revision = "eead9fc984c887cce112e2af1fb415d23368d8ad"
         self.svnTargets["0.1.0"] = f"https://invent.kde.org/utilities/kwi.git|master|{revision}"
         self.defaultTarget = "0.1.0"
 

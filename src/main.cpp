@@ -170,7 +170,7 @@ int main(int argc, char **argv)
         if (!parser.parse(arguments) || !commandLineError(parser).isEmpty()) {
             return 2;
         }
-        return windows.launch(launchOptions(parser, directory)) ? 0 : 1;
+        return windows.launchExternal(launchOptions(parser, directory)) ? 0 : 1;
     };
 #else
     QObject::connect(
@@ -185,7 +185,7 @@ int main(int argc, char **argv)
             }
 
             const QString cwd{directory.isEmpty() ? QDir::homePath() : directory};
-            service.setExitValue(windows.launch(launchOptions(parser, cwd)) ? 0 : 1);
+            service.setExitValue(windows.launchExternal(launchOptions(parser, cwd)) ? 0 : 1);
         },
         Qt::DirectConnection);
 #endif

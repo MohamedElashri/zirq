@@ -329,6 +329,44 @@ private Q_SLOTS:
         m_settings->setBidirectionalText(true);
     }
 
+    void blockCursorColorsFollowVisualCells()
+    {
+        m_settings->setBackgroundOpacity(1);
+        m_settings->setCursorStyle(QStringLiteral("block"));
+        m_session->feed("\033[2J\033[H\033[?25h\033[2 q");
+        const auto firstCell = m_view->inputMethodQuery(Qt::ImCursorRectangle).toRectF();
+        const auto filledWith = [&](int column, const QColor &expected) {
+            const QImage image = m_window->grabWindow();
+            if (image.isNull())
+                return false;
+            const auto dpr = image.devicePixelRatio();
+            const auto topLeft = m_view->mapToScene(firstCell.topLeft() + QPointF(column * firstCell.width(), 0));
+            const QRect sample = QRectF((topLeft + QPointF(1, 1)) * dpr, (firstCell.size() - QSizeF(2, 2)) * dpr).toAlignedRect();
+            if (!image.rect().contains(sample))
+                return false;
+            int matches = 0;
+            for (int y = sample.top(); y <= sample.bottom(); ++y) {
+                for (int x = sample.left(); x <= sample.right(); ++x) {
+                    const auto pixel = image.pixelColor(x, y);
+                    matches += qAbs(pixel.red() - expected.red()) <= 12 && qAbs(pixel.green() - expected.green()) <= 12
+                        && qAbs(pixel.blue() - expected.blue()) <= 12;
+                }
+            }
+            return matches > sample.width() * sample.height() / 3;
+        };
+        const QColor red{250, 32, 32};
+        const QColor green{32, 250, 32};
+        m_session->feed(QStringLiteral("abc \033[38;2;250;32;32;48;2;32;32;250mשלום\033[0m 123\033[1;5H").toUtf8());
+        QTRY_VERIFY(filledWith(11, red));
+        m_session->feed("\033]12;#20fa20\a");
+        QTRY_VERIFY(filledWith(11, green));
+        m_session->feed("\033]112\a");
+        QTRY_VERIFY(filledWith(11, red));
+
+        m_session->feed(QStringLiteral("\033[2J\033[H\033[38;2;32;250;32m界\033[0m\033[1;2H").toUtf8());
+        QTRY_VERIFY(filledWith(0, green) && filledWith(1, green));
+    }
+
     void tabHistoryRetainsLogicalRtlSelection()
     {
         QTest::failOnWarning(QRegularExpression(QStringLiteral(".*TerminalTabButton.*")));
@@ -1196,6 +1234,9 @@ private Q_SLOTS:
         nativeKey(53, QString(QChar(27)), QString(QChar(27)));
         QTRY_VERIFY(m_window->property("terminalActionsEnabled").toBool());
         QVERIFY(!received().contains("first"));
+        const auto before = received();
+        QVERIFY(m_session->pasteApprovedText(QStringLiteral("a\r\nb\nc\rd\t\u0001\u007f\u009bשלום")));
+        QTRY_COMPARE(received(), before + "\033[200~" + QStringLiteral("a\rb\rc\rd\tשלום").toUtf8() + "\033[201~");
         if (!clipboard->supportsSelection()) {
             const auto before = received();
             m_view->pasteSelection();

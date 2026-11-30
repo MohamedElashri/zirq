@@ -690,6 +690,12 @@ void WindowManager::activate(WindowContext *context, bool fullscreen)
 #endif
 }
 
+QQuickWindow *WindowManager::launchExternal(LaunchOptions options)
+{
+    options.newTab = options.newTab || m_settings->openNewInstancesInTabs();
+    return launch(options);
+}
+
 QQuickWindow *WindowManager::launch(const LaunchOptions &options)
 {
     if (!options.presetName.isEmpty() && !m_presets->preset(options.presetName)) {
