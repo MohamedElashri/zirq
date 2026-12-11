@@ -594,14 +594,8 @@ WindowManager::WindowContext *WindowManager::createWindow()
     });
 
     connect(context->sessions, &TabModel::allClosed, context, [this, context] {
+        // The last tab can disappear before its PTY child has been reaped.
         disposeWindow(context);
-    });
-    connect(context->sessions, &TabModel::countChanged, context, [this, context] {
-        // A window can already be hidden when its final tab closes. In that
-        // order no further visibleChanged signal arrives to dispose it.
-        if (context->sessions->count() == 0 && (!context->window || !context->window->isVisible())) {
-            disposeWindow(context);
-        }
     });
 
     connect(context->sessions, &TabModel::currentSessionChanged, this, &WindowManager::updateProgress);

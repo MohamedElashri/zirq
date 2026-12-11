@@ -241,9 +241,15 @@ void ApplicationTest::keyboardPanes()
     QTest::keyClick(window, Qt::Key_F, applicationModifiers);
     QTRY_VERIFY(window->activeFocusItem() && window->activeFocusItem() != leftView.data());
     typeText(window, "LEFT_ONLY");
-    QTest::keyClick(window, Qt::Key_Return);
+    QCOMPARE(leftView->searchMatchCount(), -1);
+    // Switch panes while the find bar is still waiting to submit the query.
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, rightView->mapToScene(QPointF{15, 15}).toPoint());
+    QTRY_COMPARE(model->currentSession(), right.data());
     QTRY_VERIFY(leftView->searchMatchCount() > 0);
     QCOMPARE(rightView->searchMatchCount(), -1);
+    QTest::keyClick(window, Qt::Key_Left, Qt::ControlModifier | Qt::ShiftModifier);
+    QTRY_COMPARE(model->currentSession(), left.data());
+    QTest::keyClick(window, Qt::Key_F, applicationModifiers);
     QTest::keyClick(window, Qt::Key_Escape);
     QTRY_COMPARE(window->activeFocusItem(), leftView.data());
 
