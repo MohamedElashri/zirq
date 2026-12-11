@@ -33,6 +33,11 @@
   </recommends>
   <translation type="gettext">kwi</translation>
   <releases>
+    <release version="0.3.6" date="2026-12-12" type="stable">
+      <description>
+        <p>Simplify About and add a close button. Fix pane searches, active tab selection when reordering, and cleanup when closing the last tab.</p>
+      </description>
+    </release>
     <release version="0.3.5" date="2026-12-11" type="stable">
       <description>
         <p>Split terminals into panes, customize bold and faint colors, and hide the scrollbar. Includes fixes for rendering and paste previews.</p>

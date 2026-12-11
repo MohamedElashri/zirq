@@ -34,17 +34,31 @@ Controls.ToolBar {
         findField.selectAll();
     }
 
-    function cancelPendingSearch(): void { findTimer.stop(); }
+    function cancelPendingSearch(): void {
+        findTimer.stop();
+        findTimer.targetTerminal = null;
+    }
+
+    function submitPendingSearch(): void {
+        const target = findTimer.targetTerminal;
+        const query = findTimer.query;
+        cancelPendingSearch();
+
+        if (target)
+            target.find(query, true);
+    }
 
     function search(forward: bool): void {
-        findTimer.stop();
+        cancelPendingSearch();
         queryEdited(findField.text);
 
         if (terminal && findField.text.length > 0)
             terminal.find(findField.text, forward);
     }
 
-    onTerminalChanged: cancelPendingSearch()
+    // The field follows the active pane. Submit the previous pane's edit
+    // using the terminal and query captured before the switch.
+    onTerminalChanged: submitPendingSearch()
 
     Connections {
         target: root.terminal
@@ -88,9 +102,11 @@ Controls.ToolBar {
                 root.queryEdited(text);
 
                 if (text.length > 0) {
+                    findTimer.targetTerminal = root.terminal;
+                    findTimer.query = text;
                     findTimer.restart();
                 } else {
-                    findTimer.stop();
+                    root.cancelPendingSearch();
                     if (root.terminal)
                         root.terminal.clearSearch();
                 }
@@ -147,9 +163,11 @@ Controls.ToolBar {
             Timer {
                 id: findTimer
 
+                property TerminalView targetTerminal: null
+                property string query
                 interval: 120
 
-                onTriggered: root.search(true)
+                onTriggered: root.submitPendingSearch()
             }
         }
 

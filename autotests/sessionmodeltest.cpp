@@ -354,6 +354,10 @@ void TabModelTest::moveAndLastUsedPreserveIdentity()
     model.newTab();
     auto *third = model.currentSession();
     model.setCurrentIndex(0);
+    connect(&model, &TabModel::rowsMoved, this, [&] {
+        QCOMPARE(model.currentSession(), first);
+        QCOMPARE(model.currentIndex(), model.indexOf(first));
+    });
     model.moveTab(0, 2);
     QCOMPARE(model.currentSession(), first);
     QCOMPARE(model.currentIndex(), 2);

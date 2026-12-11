@@ -403,8 +403,8 @@ void TabModel::moveTab(int from, int to)
     const auto *current = currentTab();
     beginMoveRows({}, from, from, {}, to > from ? to + 1 : to);
     m_tabs.move(from, to);
-    endMoveRows();
     m_currentIndex = m_tabs.indexOf(current);
+    endMoveRows();
 
     Q_EMIT currentIndexChanged();
 }

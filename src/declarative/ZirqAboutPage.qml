@@ -15,15 +15,38 @@ FormCard.AboutPage {
 
     required property Controls.Action tipAction
 
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
+
     header: Controls.ToolBar {
+        padding: Kirigami.Units.smallSpacing
+
         contentItem: RowLayout {
-            Item { Layout.fillWidth: true }
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.smallSpacing
+                level: 2
+                text: root.title
+                elide: Text.ElideRight
+            }
+
             Controls.Button {
                 objectName: "aboutTipButton"
                 action: root.tipAction
                 icon.name: "favorite"
                 highlighted: true
-                Layout.margins: Kirigami.Units.smallSpacing
+            }
+
+            Controls.ToolButton {
+                objectName: "aboutCloseButton"
+                Kirigami.MnemonicData.enabled: false
+                text: KI18n.i18nc("@action:button", "Close About")
+                icon.name: "dialog-close"
+                display: Controls.AbstractButton.IconOnly
+                onClicked: root.Kirigami.PageStack.closeDialog()
+
+                Controls.ToolTip.text: text
+                Controls.ToolTip.visible: hovered
+                Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
         }
     }
@@ -32,44 +55,48 @@ FormCard.AboutPage {
     // hidden dialogs. Keep one shared viewer and populate it only on request.
     showLibraries: false
 
-    FormCard.FormHeader {
-        title: KI18n.i18nc("@title:group", "Project links")
+    FormCard.FormGridContainer {
+        Layout.topMargin: Kirigami.Units.largeSpacing
+
+        FormCard.FormLinkDelegate {
+            text: KI18n.i18nc("@action:button", "Source code")
+            icon.name: "code-context-symbolic"
+            url: "https://github.com/MohamedElashri/zirq"
+        }
+        FormCard.FormLinkDelegate {
+            text: KI18n.i18nc("@action:button", "Release notes")
+            icon.name: "documentinfo-symbolic"
+            url: "https://github.com/MohamedElashri/zirq/releases"
+        }
     }
 
     FormCard.FormCard {
-        FormCard.FormButtonDelegate {
-            text: KI18n.i18nc("@action:button", "Project website")
-            onClicked: Qt.openUrlExternally("https://melashri.net/software/zirq/")
-        }
-        FormCard.FormButtonDelegate {
-            text: KI18n.i18nc("@action:button", "Source code")
-            onClicked: Qt.openUrlExternally("https://github.com/MohamedElashri/zirq")
-        }
-        FormCard.FormButtonDelegate {
-            text: KI18n.i18nc("@action:button", "Report an issue")
-            onClicked: Qt.openUrlExternally("https://github.com/MohamedElashri/zirq/issues")
-        }
-        FormCard.FormButtonDelegate {
-            text: KI18n.i18nc("@action:button", "Release notes")
-            onClicked: Qt.openUrlExternally("https://github.com/MohamedElashri/zirq/releases")
-        }
-    }
+        Layout.topMargin: Kirigami.Units.largeSpacing
+        autoSeparators: true
 
-    FormCard.FormHeader {
-        title: KI18n.i18nd("kirigami-addons6", "Libraries in use")
-        actions: Kirigami.Action {
-            text: KI18n.i18ndc("kirigami-addons6", "@action:button", "Copy to Clipboard")
+        FormCard.FormButtonDelegate {
+            id: librariesToggle
+
+            objectName: "aboutLibrariesToggle"
+            text: KI18n.i18nd("kirigami-addons6", "Libraries in use")
+            checkable: true
+            trailingLogo.direction: checked ? Qt.UpArrow : Qt.DownArrow
+        }
+
+        FormCard.FormButtonDelegate {
+            visible: librariesToggle.checked
+            text: KI18n.i18nc("@action:button", "Copy system information")
             icon.name: "edit-copy-symbolic"
-            onTriggered: {
+            trailingLogo.visible: false
+
+            onClicked: {
                 FormCard.AboutComponent.copyToClipboard();
                 root.Controls.ApplicationWindow.window.showPassiveNotification(KI18n.i18ndc("kirigami-addons6", "@info", "System information copied to clipboard."), "short");
             }
         }
-    }
 
-    FormCard.FormCard {
         Repeater {
-            model: FormCard.AboutComponent.components
+            model: librariesToggle.checked ? FormCard.AboutComponent.components : null
 
             FormCard.AbstractFormDelegate {
                 id: library

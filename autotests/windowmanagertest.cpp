@@ -130,6 +130,7 @@ private Q_SLOTS:
     void splitLaunchOptions();
     void missingSplitTargets();
     void splitPreservesDialogFocus();
+    void lastTabWaitsForExit();
 };
 
 // Moving a pane within its tab retains the terminal and its model identity.
@@ -662,6 +663,26 @@ void WindowManagerTest::splitPreservesDialogFocus()
     QTest::keyClick(window, Qt::Key_R);
     QCOMPARE(focused->property("text").toString(), QStringLiteral("r"));
     QVERIFY(QMetaObject::invokeMethod(dialog, "reject"));
+}
+
+void WindowManagerTest::lastTabWaitsForExit()
+{
+    Windows fixture;
+    const LaunchOptions options{
+        .launch = {.command = QStringList{QStringLiteral("/bin/sh"),
+                                          QStringLiteral("-c"),
+                                          QStringLiteral("trap '' HUP TERM; printf 'CLOSE_TEST_READY\\n'; exec /bin/sleep 30")}}};
+    QPointer<QQuickWindow> window{fixture.manager.launch(options)};
+    QVERIFY(window);
+    auto *model = fixture.manager.sessions(window);
+    auto *session = model->currentSession();
+    QTRY_VERIFY(session->historyText().contains(QStringLiteral("CLOSE_TEST_READY")));
+    QSignalSpy exited{session, &TerminalSession::exited};
+
+    model->closeTab(0);
+    QVERIFY(!window->isVisible());
+    QTRY_VERIFY(window.isNull());
+    QCOMPARE(exited.count(), 1);
 }
 
 int main(int argc, char **argv)

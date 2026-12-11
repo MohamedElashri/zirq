@@ -974,14 +974,24 @@ private Q_SLOTS:
                 surface));
             QVERIFY(surface());
             if (name == QLatin1String("aboutDialog")) {
-                QVERIFY(surface()->grabWindow().save(QDir{qEnvironmentVariable("KWI_PERF_OUTPUT")}.filePath(QStringLiteral("about-libraries.png"))));
                 auto *page = optionObject(surface(), QStringLiteral("aboutPage"));
                 QVERIFY(page);
                 auto *tip = qobject_cast<QQuickItem *>(optionObject(page, QStringLiteral("aboutTipButton")));
+                auto *close = qobject_cast<QQuickItem *>(optionObject(page, QStringLiteral("aboutCloseButton")));
                 auto *flickable = page->property("flickable").value<QQuickItem *>();
-                QVERIFY(tip && tip->isVisible());
+                QVERIFY(tip && tip->isVisible() && close && close->isVisible());
                 QVERIFY(flickable);
                 QVERIFY(!flickable->isAncestorOf(tip));
+                QVERIFY(!flickable->isAncestorOf(close));
+                const QDir output{qEnvironmentVariable("KWI_PERF_OUTPUT")};
+                QVERIFY(surface()->grabWindow().save(output.filePath(QStringLiteral("about.png"))));
+
+                auto *libraries = optionObject(page, QStringLiteral("aboutLibrariesToggle"));
+                QVERIFY(libraries && !libraries->property("checked").toBool());
+                QVERIFY(!optionObject(page, QStringLiteral("libraryLicenseButton_"), true));
+                QVERIFY(call(libraries, "click"));
+                QTRY_VERIFY(libraries->property("checked").toBool());
+                QTRY_VERIFY(optionObject(page, QStringLiteral("libraryLicenseButton_"), true));
                 auto *license = optionObject(page, QStringLiteral("libraryLicenseDialog"));
                 QVERIFY(license && license->property("licenseText").toString().isEmpty());
                 auto *button = optionObject(page, QStringLiteral("libraryLicenseButton_"), true);
@@ -1000,12 +1010,18 @@ private Q_SLOTS:
                 auto *licenseContent = qobject_cast<QQuickItem *>(license->property("contentItem").value<QObject *>());
                 QVERIFY(licenseContent && licenseContent->window());
                 QVERIFY(QTest::qWaitForWindowExposed(licenseContent->window()));
-                QVERIFY(
-                    licenseContent->window()->grabWindow().save(QDir{qEnvironmentVariable("KWI_PERF_OUTPUT")}.filePath(QStringLiteral("about-license.png"))));
+                QVERIFY(licenseContent->window()->grabWindow().save(output.filePath(QStringLiteral("about-license.png"))));
                 QVERIFY(call(license, "close"));
                 QTRY_VERIFY(license->property("licenseText").toString().isEmpty());
+                QVERIFY(call(libraries, "click"));
+                QTRY_VERIFY(!optionObject(page, QStringLiteral("libraryLicenseButton_"), true));
+
+                QVERIFY(activateMacTestWindow(surface()));
+                QTest::mouseClick(surface(), Qt::LeftButton, Qt::NoModifier, close->mapToScene(QPointF(close->width() / 2, close->height() / 2)).toPoint());
+                QTRY_VERIFY(!dialog->property("visible").toBool());
+            } else {
+                QVERIFY(surface()->close());
             }
-            QVERIFY(surface()->close());
             QCoreApplication::processEvents();
             QVERIFY(activateMacTestWindow(m_window));
         }
