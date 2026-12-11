@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import time
 import unicodedata
+from uuid import UUID
 
 from app_test_support import ensure_kwi_not_running, executable, isolated_profile, process_path, wait_json
 from smoke import records
@@ -48,7 +49,7 @@ from pathlib import Path
 target = Path(sys.argv[1])
 data = {"pid": os.getpid(), "parent_pid": os.getppid(), "cwd": os.getcwd(),
         "arguments": sys.argv[2:], "environment": {k: os.environ.get(k) for k in
-        ("TERM", "COLORTERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "LANG", "KWI_PRESET")}}
+        ("TERM", "COLORTERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "LANG", "KWI_PRESET", "KWI_SESSION_ID")}}
 temporary = target.with_suffix(".partial")
 temporary.write_text(json.dumps(data))
 os.replace(temporary, target)
@@ -92,11 +93,15 @@ print("KWI_COMPATIBILITY_CAPTURE", flush=True)
                 raise RuntimeError("Preset environment was expanded or changed")
             cases.append({"case": "preset-command-override-cwd-environment-hold-title", "passed": True,
                           "title_scope": "CLI flag accepted; displayed custom title is checked by the native component fixture"})
+            target = first["environment"]["KWI_SESSION_ID"]
+            UUID(target)
             for label, flags, expected in [
                 ("help", ["--help"], 0), ("version", ["--version"], 0),
                 ("missing-execute-program", ["-e"], 2), ("empty-preset-name", ["--preset", ""], 2),
                 ("unknown-option", ["--kwi-invalid-option"], 1),
                 ("unknown-preset", ["--new-tab", "--preset", "Kwi nonexistent preset"], 1),
+                ("missing-split-target", ["--split", "right"], 2),
+                ("unknown-split-target", ["--split", "right", "--target", "01234567-89ab-cdef-0123-456789abcdef"], 1),
                 ("bounded-forwarded-request", ["--new-tab", "-e", "/usr/bin/false", "x" * 150000], 2),
             ]:
                 result = subprocess.run([str(binary), *flags], cwd=output, env=env,
@@ -106,6 +111,16 @@ print("KWI_COMPATIBILITY_CAPTURE", flush=True)
                               "passed": result.returncode == expected})
                 if result.returncode != expected:
                     raise RuntimeError(label + " returned an unexpected status")
+
+            split_path = output / "split.json"
+            subprocess.run([str(binary), "--split", "right", "--target", target, "--hold", "--workdir", str(relative),
+                            "-e", "/usr/bin/python3", str(capture), str(split_path), *literal],
+                           cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=15)
+            split_capture = wait_json(split_path, primary, 15)
+            check_capture(split_capture, relative, literal)
+            if UUID(split_capture["environment"]["KWI_SESSION_ID"]) == UUID(target):
+                raise RuntimeError("The split reused the target pane's session ID")
+            cases.append({"case": "forwarded-split-in-target-pane", "passed": True})
 
             for number in range(2):
                 destination = output / f"concurrent-{number}.json"

@@ -74,9 +74,10 @@ if(BUILD_KPART)
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS Parts XmlGui WidgetsAddons IconThemes)
 endif()
 
-find_package(Ghostty 1.0.1 REQUIRED)
+find_package(Ghostty 1.0.2 REQUIRED)
 
-qt_standard_project_setup(REQUIRES ${QT_MIN_VERSION})
+qt_policy(SET QTP0004 NEW)
+qt_policy(SET QTP0005 NEW)
 
 if(BUILD_APP OR BUILD_KPART)
     ecm_find_qmlmodule(QtQuick.Dialogs REQUIRED)

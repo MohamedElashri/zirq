@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kwi\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-23 01:09+0000\n"
+"POT-Creation-Date: 2026-12-11 01:11+0000\n"
 "PO-Revision-Date: 2026-11-16 12:41+0100\n"
 "Last-Translator: Nemanja Hiršl <nemhirsl@gmail.com>\n"
 "Language-Team: Serbian <kde-i18n-sr@kde.org>\n"
@@ -166,13 +166,13 @@ msgctxt "@action"
 msgid "Last Used Tabs (Reverse)"
 msgstr "Posljednje korišćeni jezičci (obrnuto)"
 
-#: src/declarative/ActionDefinitions.qml:31 src/kpart/Part.cpp:1020
+#: src/declarative/ActionDefinitions.qml:31 src/kpart/Part.cpp:1024
 #, kde-format
 msgctxt "@action"
 msgid "Move Tab Left"
 msgstr "Pomjeri jezičak ulijevo"
 
-#: src/declarative/ActionDefinitions.qml:32 src/kpart/Part.cpp:1025
+#: src/declarative/ActionDefinitions.qml:32 src/kpart/Part.cpp:1029
 #, kde-format
 msgctxt "@action"
 msgid "Move Tab Right"
@@ -205,138 +205,268 @@ msgid "Switch to Tab %1"
 msgstr "Prebaci na jezičak %1"
 
 #: src/declarative/ActionDefinitions.qml:48
+#: src/declarative/settings/AppearanceSettings.qml:392
+#, kde-format
+msgctxt "@title:group"
+msgid "Panes"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:50
+#, fuzzy, kde-format
+#| msgid "Solarized Light"
+msgctxt "@action"
+msgid "Split Right"
+msgstr "Osunčano svijetlo"
+
+#: src/declarative/ActionDefinitions.qml:51
+#, kde-format
+msgctxt "@action"
+msgid "Split Below"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:52
+#, kde-format
+msgctxt "@action"
+msgid "Split Automatically"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:53
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Close Tab"
+msgctxt "@action"
+msgid "Close Pane"
+msgstr "Zatvori jezičak"
+
+#: src/declarative/ActionDefinitions.qml:54
+#, kde-format
+msgctxt "@action"
+msgid "Maximize Pane"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:55
+#, kde-format
+msgctxt "@action"
+msgid "Equalize Panes"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:56
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Detach Tab"
+msgctxt "@action"
+msgid "Detach Pane"
+msgstr "Otkači jezičak"
+
+#: src/declarative/ActionDefinitions.qml:57
+#, kde-format
+msgctxt "@action"
+msgid "Move Pane to New Tab"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:58
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Next Tab"
+msgctxt "@action"
+msgid "Next Pane"
+msgstr "Sljedeći jezičak"
+
+#: src/declarative/ActionDefinitions.qml:59
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Previous Tab"
+msgctxt "@action"
+msgid "Previous Pane"
+msgstr "Prethodni jezičak"
+
+#: src/declarative/ActionDefinitions.qml:60
+#, kde-format
+msgctxt "@action"
+msgid "Focus Pane Left"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:61
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Right"
+msgctxt "@action"
+msgid "Focus Pane Right"
+msgstr "Pomjeri jezičak udesno"
+
+#: src/declarative/ActionDefinitions.qml:62
+#, kde-format
+msgctxt "@action"
+msgid "Focus Pane Up"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:63
+#, kde-format
+msgctxt "@action"
+msgid "Focus Pane Down"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:64
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Left"
+msgctxt "@action"
+msgid "Move Divider Left"
+msgstr "Pomjeri jezičak ulijevo"
+
+#: src/declarative/ActionDefinitions.qml:65
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Right"
+msgctxt "@action"
+msgid "Move Divider Right"
+msgstr "Pomjeri jezičak udesno"
+
+#: src/declarative/ActionDefinitions.qml:66
+#, kde-format
+msgctxt "@action"
+msgid "Move Divider Up"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:67
+#, kde-format
+msgctxt "@action"
+msgid "Move Divider Down"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:72
 #, kde-format
 msgctxt "@title:group"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/declarative/ActionDefinitions.qml:50
+#: src/declarative/ActionDefinitions.qml:74
 #, kde-format
 msgctxt "@action"
 msgid "Copy"
 msgstr "Kopiraj"
 
-#: src/declarative/ActionDefinitions.qml:51
+#: src/declarative/ActionDefinitions.qml:75
 #, kde-format
 msgctxt "@action"
 msgid "Paste"
 msgstr "Nalijepi"
 
-#: src/declarative/ActionDefinitions.qml:52
+#: src/declarative/ActionDefinitions.qml:76
 #, kde-format
 msgctxt "@action"
 msgid "Paste Selection"
 msgstr "Nalijepi izbor"
 
-#: src/declarative/ActionDefinitions.qml:53
+#: src/declarative/ActionDefinitions.qml:77
 #, kde-format
 msgctxt "@action"
 msgid "Select All"
 msgstr "Izaberi sve"
 
-#: src/declarative/ActionDefinitions.qml:54
+#: src/declarative/ActionDefinitions.qml:78
 #, kde-format
 msgctxt "@action"
 msgid "Keyboard Selection Mode"
 msgstr "Režim izbora tastaturom"
 
-#: src/declarative/ActionDefinitions.qml:55 src/kpart/Part.cpp:831
+#: src/declarative/ActionDefinitions.qml:79 src/kpart/Part.cpp:835
 #, kde-format
 msgctxt "@action"
 msgid "Save Output As…"
 msgstr "Sačuvaj izlaz kao…"
 
-#: src/declarative/ActionDefinitions.qml:56
+#: src/declarative/ActionDefinitions.qml:80
 #, kde-format
 msgctxt "@action"
 msgid "Clear Scrollback"
 msgstr "Očisti prepis"
 
-#: src/declarative/ActionDefinitions.qml:57 src/kpart/Part.cpp:840
+#: src/declarative/ActionDefinitions.qml:81 src/kpart/Part.cpp:844
 #, kde-format
 msgctxt "@action"
 msgid "Reset Terminal"
 msgstr "Resetuj terminal"
 
-#: src/declarative/ActionDefinitions.qml:58
+#: src/declarative/ActionDefinitions.qml:82
 #, kde-format
 msgctxt "@action"
 msgid "Find…"
 msgstr "Nađi…"
 
-#: src/declarative/ActionDefinitions.qml:63
+#: src/declarative/ActionDefinitions.qml:87
 #, kde-format
 msgctxt "@action"
 msgid "Reset Zoom"
 msgstr "Resetuj uveličanje"
 
-#: src/declarative/ActionDefinitions.qml:64 src/kpart/Part.cpp:783
+#: src/declarative/ActionDefinitions.qml:88 src/kpart/Part.cpp:787
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Up One Line"
 msgstr "Klizaj jedan red nagore"
 
-#: src/declarative/ActionDefinitions.qml:65 src/kpart/Part.cpp:789
+#: src/declarative/ActionDefinitions.qml:89 src/kpart/Part.cpp:793
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Down One Line"
 msgstr "Klizaj jedan red nadolje"
 
-#: src/declarative/ActionDefinitions.qml:66 src/kpart/Part.cpp:795
+#: src/declarative/ActionDefinitions.qml:90 src/kpart/Part.cpp:799
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Up One Page"
 msgstr "Klizaj jednu stranicu nagore"
 
-#: src/declarative/ActionDefinitions.qml:67 src/kpart/Part.cpp:801
+#: src/declarative/ActionDefinitions.qml:91 src/kpart/Part.cpp:805
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Down One Page"
 msgstr "Klizaj jednu stranicu nadolje"
 
-#: src/declarative/ActionDefinitions.qml:68
+#: src/declarative/ActionDefinitions.qml:92
 #, kde-format
 msgctxt "@action"
 msgid "Previous Prompt"
 msgstr "Prethodni prompt"
 
-#: src/declarative/ActionDefinitions.qml:69
+#: src/declarative/ActionDefinitions.qml:93
 #, kde-format
 msgctxt "@action"
 msgid "Next Prompt"
 msgstr "Sljedeći prompt"
 
-#: src/declarative/ActionDefinitions.qml:70 src/kpart/Part.cpp:755
+#: src/declarative/ActionDefinitions.qml:94 src/kpart/Part.cpp:759
 #, kde-format
 msgctxt "@action"
 msgid "Copy Last Command Output"
 msgstr "Kopiraj izlaz posljednje naredbe"
 
-#: src/declarative/ActionDefinitions.qml:71 src/kpart/Part.cpp:864
+#: src/declarative/ActionDefinitions.qml:95 src/kpart/Part.cpp:868
 #, kde-format
 msgctxt "@action"
 msgid "Open Current Directory"
 msgstr "Otvori trenutnu fasciklu"
 
-#: src/declarative/ActionDefinitions.qml:72
+#: src/declarative/ActionDefinitions.qml:96
 #, kde-format
 msgctxt "@action"
 msgid "Open Link…"
 msgstr "Otvori vezu…"
 
-#: src/declarative/ActionDefinitions.qml:73 src/kpart/Part.cpp:868
+#: src/declarative/ActionDefinitions.qml:97 src/kpart/Part.cpp:872
 #, kde-format
 msgctxt "@action"
 msgid "Read-Only Terminal"
 msgstr "Terminal samo za čitanje"
 
-#: src/declarative/ActionDefinitions.qml:74
+#: src/declarative/ActionDefinitions.qml:98
 #, kde-format
 msgctxt "@action"
 msgid "Monitor for Activity"
 msgstr "Nadgledaj aktivnost"
 
-#: src/declarative/ActionDefinitions.qml:75
+#: src/declarative/ActionDefinitions.qml:99
 #, kde-format
 msgctxt "@action"
 msgid "Monitor for Silence"
@@ -348,225 +478,241 @@ msgctxt "@action:inmenu"
 msgid "Configure Web Shortcuts…"
 msgstr "Podesi veb prečice…"
 
-#: src/declarative/Main.qml:66
+#: src/declarative/Main.qml:68
 #, kde-format
 msgctxt "@info"
 msgid "The terminal preset is no longer available."
 msgstr "Pretpodešavanje terminala više nije dostupno."
 
-#: src/declarative/Main.qml:73 src/declarative/Main.qml:790
+#: src/declarative/Main.qml:75 src/declarative/Main.qml:809
 #, kde-format
 msgctxt "@title:menu"
 msgid "New Tab with Preset"
 msgstr "Novi jezičak sa pretpodešavanjem"
 
-#: src/declarative/Main.qml:96 src/declarative/Main.qml:812
+#: src/declarative/Main.qml:98 src/declarative/Main.qml:831
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Manage Presets…"
 msgstr "Upravljaj pretpodešavanjima…"
 
-#: src/declarative/Main.qml:552 src/kpart/Part.cpp:757
+#: src/declarative/Main.qml:571 src/kpart/Part.cpp:761
 #, kde-format
 msgctxt "@info"
 msgid "No command output is marked by the shell in retained history."
 msgstr "U zadržanom istorijatu nema izlaza naredbe koji je školjka označila."
 
-#: src/declarative/Main.qml:782
+#: src/declarative/Main.qml:801
 #, kde-format
 msgctxt "@title:menu"
 msgid "File"
 msgstr "Fajl"
 
-#: src/declarative/Main.qml:826 src/declarative/Main.qml:1186
+#: src/declarative/Main.qml:846 src/declarative/Main.qml:1247
 #, kde-format
 msgctxt "@title:menu"
 msgid "Edit"
 msgstr "Uređivanje"
 
-#: src/declarative/Main.qml:831 src/declarative/Main.qml:1276
+#: src/declarative/Main.qml:851 src/declarative/Main.qml:1337
 #, kde-format
 msgctxt "@title:menu"
 msgid "View"
 msgstr "Prikaz"
 
-#: src/declarative/Main.qml:834 src/declarative/Main.qml:1144
+#: src/declarative/Main.qml:854 src/declarative/Main.qml:1190
 #, kde-format
 msgctxt "@title:menu"
 msgid "Tabs"
 msgstr "Jezičci"
 
-#: src/declarative/Main.qml:839 src/declarative/Main.qml:1228
+#: src/declarative/Main.qml:859 src/declarative/Main.qml:1289
 #, kde-format
 msgctxt "@title:menu"
 msgid "Output"
 msgstr "Izlaz"
 
-#: src/declarative/Main.qml:852
+#: src/declarative/Main.qml:872 src/declarative/Main.qml:1232
+#, kde-format
+msgctxt "@title:menu"
+msgid "Panes"
+msgstr ""
+
+#: src/declarative/Main.qml:887
 #, kde-format
 msgctxt "@title:menu"
 msgid "Settings"
 msgstr "Podešavanje"
 
-#: src/declarative/Main.qml:859
+#: src/declarative/Main.qml:894
 #, kde-format
 msgctxt "@title:menu"
 msgid "Help"
 msgstr "Pomoć"
 
-#: src/declarative/Main.qml:902 src/ui/SettingsDialog.cpp:61
+#: src/declarative/Main.qml:935 src/ui/SettingsDialog.cpp:61
 #, kde-format
 msgctxt "@title"
 msgid "Appearance"
 msgstr "Izgled"
 
-#: src/declarative/Main.qml:910 src/ui/SettingsDialog.cpp:67
+#: src/declarative/Main.qml:943 src/ui/SettingsDialog.cpp:67
 #, kde-format
 msgctxt "@title"
 msgid "Behavior"
 msgstr "Ponašanje"
 
-#: src/declarative/Main.qml:918 src/declarative/Main.qml:970
+#: src/declarative/Main.qml:951 src/declarative/Main.qml:1011
 #: src/ui/SettingsDialog.cpp:70
 #, kde-format
 msgctxt "@title"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/declarative/Main.qml:926 src/ui/SettingsDialog.cpp:72
+#: src/declarative/Main.qml:959 src/ui/SettingsDialog.cpp:72
 #, kde-format
 msgctxt "@title"
 msgid "Presets"
 msgstr "Pretpodešavanja"
 
-#: src/declarative/Main.qml:934
+#: src/declarative/Main.qml:967
 #, kde-format
 msgctxt "@title"
 msgid "Keyboard"
 msgstr "Tastatura"
 
-#: src/declarative/Main.qml:1050
+#: src/declarative/Main.qml:1094
 #, kde-format
 msgctxt "@action:button"
 msgid "New Tab with Preset"
 msgstr "Novi jezičak sa pretpodešavanjem"
 
-#: src/declarative/Main.qml:1112
+#: src/declarative/Main.qml:1156
 #, kde-format
 msgctxt "@action:button"
 msgid "Application Menu"
 msgstr "Meni programa"
 
-#: src/declarative/Main.qml:1360
-#, kde-format
-msgctxt "@info"
-msgid "Process exited with status %1."
-msgstr "Proces je završio stanjem %1."
-
-#: src/declarative/Main.qml:1360
-#, kde-format
-msgctxt "@info"
-msgid "Process finished."
-msgstr "Proces je završen."
-
-#: src/declarative/Main.qml:1419 src/kpart/Part.cpp:1048
+#: src/declarative/Main.qml:1495 src/kpart/Part.cpp:1052
 #, kde-format
 msgctxt "@action"
 msgid "Open Link"
 msgstr "Otvori vezu"
 
-#: src/declarative/Main.qml:1427 src/kpart/Part.cpp:1052
+#: src/declarative/Main.qml:1503 src/kpart/Part.cpp:1056
 #, kde-format
 msgctxt "@action"
 msgid "Copy Link"
 msgstr "Kopiraj vezu"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Quit Kwi?"
 msgstr "Napustiti Kwi?"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Close All Terminals?"
 msgstr "Zatvoriti sve terminale?"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@title:window"
+msgid "Close Tab?"
+msgstr "Zatvori jezičak"
+
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Close Terminal?"
 msgstr "Zatvoriti terminal?"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Quit Kwi"
 msgstr "Napusti Kwi"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Close All Terminals"
 msgstr "Zatvori sve terminale"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@action:button"
+msgid "Close Tab"
+msgstr "Zatvori jezičak"
+
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Close Terminal"
 msgstr "Zatvori terminal"
 
-#: src/declarative/Main.qml:1527 src/declarative/Main.qml:1604
-#: src/kpart/Part.cpp:340 src/kpart/Part.cpp:1127
+#: src/declarative/Main.qml:1603 src/declarative/Main.qml:1681
+#: src/kpart/Part.cpp:342 src/kpart/Part.cpp:1131
 #, kde-format
 msgctxt "@option:check"
 msgid "Do not ask again"
 msgstr "Ne pitaj više"
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Quitting will stop commands in all windows."
 msgstr "Napuštanje će zaustaviti naredbe u svim prozorima."
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Closing this window will stop its running commands."
 msgstr "Zatvaranje ovog prozora zaustaviće naredbe koje se u njemu izvršavaju."
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid "Closing “%1” will stop its running command."
+msgctxt "@info"
+msgid "Closing “%1” will stop its running commands."
+msgstr "Zatvaranje „%1“ zaustaviće naredbu koja se u njemu izvršava."
+
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Closing “%1” will stop its running command."
 msgstr "Zatvaranje „%1“ zaustaviće naredbu koja se u njemu izvršava."
 
-#: src/declarative/Main.qml:1589
+#: src/declarative/Main.qml:1666
 #, kde-format
 msgctxt "@title:window"
 msgid "Paste Multiple Lines?"
 msgstr "Nalijepiti više redova?"
 
-#: src/declarative/Main.qml:1596
+#: src/declarative/Main.qml:1673
 #, kde-format
 msgctxt "@action:button"
 msgid "Paste"
 msgstr "Nalijepi"
 
-#: src/declarative/Main.qml:1618
+#: src/declarative/Main.qml:1695
 #, kde-format
 msgctxt "@info"
 msgid "Pasting this text may run commands."
 msgstr "Naljepljivanje ovog teksta može pokrenuti naredbe."
 
-#: src/declarative/Main.qml:1635
+#: src/declarative/Main.qml:1712
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Paste preview"
 msgstr "Pregled teksta za naljepljivanje"
 
-#: src/declarative/Main.qml:1642
+#: src/declarative/Main.qml:1719
 #, kde-format
 msgctxt "@info"
 msgid "Showing the first character."
@@ -576,89 +722,163 @@ msgstr[1] "Prikazana su prva %1 znaka."
 msgstr[2] "Prikazano je prvih %1 znakova."
 msgstr[3] "Prikazan je prvi znak."
 
-#: src/declarative/Main.qml:1748
+#: src/declarative/Main.qml:1824
 #, kde-format
 msgctxt "@title:window"
 msgid "Rename Tab"
 msgstr "Preimenovanje jezička"
 
-#: src/declarative/Main.qml:1753
+#: src/declarative/Main.qml:1829
 #, kde-format
 msgctxt "@action:button"
 msgid "Rename"
 msgstr "Preimenuj"
 
-#: src/declarative/Main.qml:1769
+#: src/declarative/Main.qml:1845
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Automatic title"
 msgstr "Automatski naslov"
 
-#: src/declarative/Main.qml:1770
+#: src/declarative/Main.qml:1846
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Tab title"
 msgstr "Naslov jezička"
 
-#: src/declarative/Main.qml:1777
+#: src/declarative/Main.qml:1853
 #, kde-format
 msgctxt "@info"
 msgid "Leave empty to use the automatic title."
 msgstr "Ostavite prazno za automatski naslov."
 
-#: src/declarative/Main.qml:1809
+#: src/declarative/Main.qml:1885
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Filter links…"
 msgstr "Filtriraj veze…"
 
-#: src/declarative/Main.qml:1809
+#: src/declarative/Main.qml:1885
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Filter tabs…"
 msgstr "Filtriraj jezičke…"
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No links in the visible terminal output."
 msgstr "Nema veza u vidljivom izlazu terminala."
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No matching links."
 msgstr "Nema poklapajućih veza."
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No matching tabs."
 msgstr "Nema poklapajućih jezičaka."
 
-#: src/declarative/Main.qml:1819
+#: src/declarative/Main.qml:1895
 #, kde-format
 msgctxt "@action:button"
 msgid "Copy Link"
 msgstr "Kopiraj vezu"
 
-#: src/declarative/Main.qml:1868
+#: src/declarative/Main.qml:1944
 #, kde-format
 msgctxt "@title:window"
 msgid "Save Terminal Output"
 msgstr "Upisivanje izlaza terminala"
 
-#: src/declarative/Main.qml:1871
+#: src/declarative/Main.qml:1947
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Text files (*.txt)"
 msgstr "tekstualni fajlovi (*.txt)"
 
-#: src/declarative/Main.qml:1871
+#: src/declarative/Main.qml:1947
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "All files (*)"
 msgstr "svi fajlovi (*)"
+
+#: src/declarative/PaneContent.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "Process exited with status %1."
+msgstr "Proces je završio stanjem %1."
+
+#: src/declarative/PaneContent.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "Process finished."
+msgstr "Proces je završen."
+
+#: src/declarative/PaneHeader.qml:133
+#, kde-format
+msgctxt "@action:button"
+msgid "Restore Panes"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:133
+#, kde-format
+msgctxt "@action:button"
+msgid "Maximize Pane"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:162
+#, kde-format
+msgctxt "@action:button"
+msgid "Pane Options"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:181
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@action:button"
+msgid "Close Pane"
+msgstr "Zatvori jezičak"
+
+#: src/declarative/SessionProgress.qml:24
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Progress: %1%"
+msgstr "Napredak: %1%"
+
+#: src/declarative/SessionProgress.qml:24
+#: src/declarative/SessionProgress.qml:28
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "In progress"
+msgstr "U toku"
+
+#: src/declarative/SessionProgress.qml:26
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Error: %1%"
+msgstr "Greška: %1%"
+
+#: src/declarative/SessionProgress.qml:26
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Error"
+msgstr "Greška"
+
+#: src/declarative/SessionProgress.qml:30
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Paused: %1%"
+msgstr "Pauzirano: %1%"
+
+#: src/declarative/SessionProgress.qml:30
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Paused"
+msgstr "Pauzirano"
 
 #: src/declarative/settings/AppearanceSettings.qml:24
 #, kde-format
@@ -686,123 +906,165 @@ msgstr "Font:"
 
 #: src/declarative/settings/AppearanceSettings.qml:81
 #, kde-format
+msgctxt "@label:listbox"
+msgid "Bold text:"
+msgstr ""
+
+#: src/declarative/settings/AppearanceSettings.qml:86
+#, kde-format
+msgctxt "@item:inlistbox bold text style"
+msgid "Bold font"
+msgstr ""
+
+#: src/declarative/settings/AppearanceSettings.qml:87
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Yellow"
+msgctxt "@item:inlistbox bold text style"
+msgid "Bright colors"
+msgstr "Izrazita žuta"
+
+#: src/declarative/settings/AppearanceSettings.qml:88
+#, kde-format
+msgctxt "@item:inlistbox bold text style"
+msgid "Bold font and bright colors"
+msgstr ""
+
+#: src/declarative/settings/AppearanceSettings.qml:99
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Size (pt):"
 msgstr "Veličina (pt):"
 
-#: src/declarative/settings/AppearanceSettings.qml:118
+#: src/declarative/settings/AppearanceSettings.qml:136
 #, kde-format
 msgctxt "@info font preview. Include letters, digits and shell punctuation."
 msgid "Aa Bb 0123456789 — ~/Documents $"
 msgstr "Aa Bb 0123456789 — ~/Dokumenti $"
 
-#: src/declarative/settings/AppearanceSettings.qml:123
+#: src/declarative/settings/AppearanceSettings.qml:141
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal font preview"
 msgstr "Pregled fonta terminala"
 
-#: src/declarative/settings/AppearanceSettings.qml:129
+#: src/declarative/settings/AppearanceSettings.qml:147
 #, kde-format
 msgctxt "@title:group"
 msgid "Colors"
 msgstr "Boje"
 
-#: src/declarative/settings/AppearanceSettings.qml:132
+#: src/declarative/settings/AppearanceSettings.qml:150
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Window:"
 msgstr "Prozor:"
 
-#: src/declarative/settings/AppearanceSettings.qml:148
+#: src/declarative/settings/AppearanceSettings.qml:166
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Terminal:"
 msgstr "Terminal:"
 
-#: src/declarative/settings/AppearanceSettings.qml:175
+#: src/declarative/settings/AppearanceSettings.qml:193
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit Color Scheme…"
 msgstr "Uredi šemu boja…"
 
-#: src/declarative/settings/AppearanceSettings.qml:190
+#: src/declarative/settings/AppearanceSettings.qml:208
 #, kde-format
 msgctxt "@action:button"
 msgid "More Color Scheme Actions"
 msgstr "Više radnji za šemu boja"
 
-#: src/declarative/settings/AppearanceSettings.qml:207
+#: src/declarative/settings/AppearanceSettings.qml:225
 #: src/declarative/settings/PresetsSettings.qml:202
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Duplicate…"
 msgstr "Dupliraj…"
 
-#: src/declarative/settings/AppearanceSettings.qml:214
+#: src/declarative/settings/AppearanceSettings.qml:232
 #: src/declarative/settings/PresetsSettings.qml:209
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Import…"
 msgstr "Uvezi…"
 
-#: src/declarative/settings/AppearanceSettings.qml:223
+#: src/declarative/settings/AppearanceSettings.qml:241
 #: src/declarative/settings/PresetsSettings.qml:218
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Remove"
 msgstr "Ukloni"
 
-#: src/declarative/settings/AppearanceSettings.qml:235
+#: src/declarative/settings/AppearanceSettings.qml:253
 #, kde-format
 msgctxt "@label:slider"
 msgid "Background opacity:"
 msgstr "Neprozirnost pozadine:"
 
-#: src/declarative/settings/AppearanceSettings.qml:262
-#: src/declarative/settings/AppearanceSettings.qml:270
+#: src/declarative/settings/AppearanceSettings.qml:280
+#: src/declarative/settings/AppearanceSettings.qml:288
 #, kde-format
 msgctxt "@label"
 msgid "%1%"
 msgstr "%1%"
 
-#: src/declarative/settings/AppearanceSettings.qml:278
+#: src/declarative/settings/AppearanceSettings.qml:296
 #, kde-format
 msgctxt "@option:check"
 msgid "Blur"
 msgstr "Zamućenje"
 
-#: src/declarative/settings/AppearanceSettings.qml:292
+#: src/declarative/settings/AppearanceSettings.qml:310
+#, fuzzy, kde-format
+#| msgctxt "@title:group"
+#| msgid "Scrollback"
+msgctxt "@title:group"
+msgid "Scrollbar"
+msgstr "Prepis"
+
+#: src/declarative/settings/AppearanceSettings.qml:316
+#, fuzzy, kde-format
+#| msgctxt "@title:group"
+#| msgid "Scrollback"
+msgctxt "@option:check"
+msgid "Show scrollbar"
+msgstr "Prepis"
+
+#: src/declarative/settings/AppearanceSettings.qml:329
 #, kde-format
 msgctxt "@title:group"
 msgid "Tab Bar"
 msgstr "Traka jezičaka"
 
-#: src/declarative/settings/AppearanceSettings.qml:295
+#: src/declarative/settings/AppearanceSettings.qml:332
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Position:"
 msgstr "Položaj:"
 
-#: src/declarative/settings/AppearanceSettings.qml:300
+#: src/declarative/settings/AppearanceSettings.qml:337
 #, kde-format
 msgctxt "@item:inlistbox tab bar position"
 msgid "Top"
 msgstr "gore"
 
-#: src/declarative/settings/AppearanceSettings.qml:300
+#: src/declarative/settings/AppearanceSettings.qml:337
 #, kde-format
 msgctxt "@item:inlistbox tab bar position"
 msgid "Bottom"
 msgstr "dolje"
 
-#: src/declarative/settings/AppearanceSettings.qml:314
+#: src/declarative/settings/AppearanceSettings.qml:351
 #, kde-format
 msgctxt "@option:check"
 msgid "Hide for single tabs"
 msgstr "Sakrij pri jednom jezičku"
 
-#: src/declarative/settings/AppearanceSettings.qml:334
+#: src/declarative/settings/AppearanceSettings.qml:371
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -812,25 +1074,31 @@ msgstr ""
 "Skrivena traka jezičaka može se vratiti prečicom %1, a postavkama programa "
 "možete pristupiti i iz kontekstnog menija."
 
-#: src/declarative/settings/AppearanceSettings.qml:334
+#: src/declarative/settings/AppearanceSettings.qml:371
 #, kde-format
 msgctxt "@info"
 msgid "You can access application settings from the context menu."
 msgstr "Postavkama programa možete pristupiti iz kontekstnog menija."
 
-#: src/declarative/settings/AppearanceSettings.qml:342
+#: src/declarative/settings/AppearanceSettings.qml:379
 #, kde-format
 msgctxt "@option:check"
 msgid "Show status icons"
 msgstr "Prikaži ikonice stanja"
 
-#: src/declarative/settings/AppearanceSettings.qml:377
+#: src/declarative/settings/AppearanceSettings.qml:398
+#, kde-format
+msgctxt "@option:check"
+msgid "Show pane headers"
+msgstr ""
+
+#: src/declarative/settings/AppearanceSettings.qml:433
 #, kde-format
 msgctxt "@title:window"
 msgid "Import Color Scheme"
 msgstr "Uvoz šeme boja"
 
-#: src/declarative/settings/AppearanceSettings.qml:378
+#: src/declarative/settings/AppearanceSettings.qml:434
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Konsole Color Schemes (*.colorscheme)"
@@ -934,115 +1202,199 @@ msgctxt "@option:check"
 msgid "Require Ctrl when clicking links"
 msgstr "Zahtijevaj Ctrl pri kliku na veze"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Black"
 msgstr "Crna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Red"
 msgstr "Crvena"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Green"
 msgstr "Zelena"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Yellow"
 msgstr "Žuta"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Blue"
 msgstr "Plava"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Magenta"
 msgstr "Purpurna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Cyan"
 msgstr "Tirkizna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "White"
 msgstr "Bijela"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Black"
 msgstr "Izrazita crna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Red"
 msgstr "Izrazita crvena"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Green"
 msgstr "Izrazita zelena"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Yellow"
 msgstr "Izrazita žuta"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Blue"
 msgstr "Izrazita plava"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Magenta"
 msgstr "Izrazita purpurna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Cyan"
 msgstr "Izrazita tirkizna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright White"
 msgstr "Izrazita bijela"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:39
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Black"
+msgctxt "@label:color"
+msgid "Faint Black"
+msgstr "Izrazita crna"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Red"
+msgctxt "@label:color"
+msgid "Faint Red"
+msgstr "Izrazita crvena"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Green"
+msgctxt "@label:color"
+msgid "Faint Green"
+msgstr "Izrazita zelena"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Yellow"
+msgctxt "@label:color"
+msgid "Faint Yellow"
+msgstr "Izrazita žuta"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Blue"
+msgctxt "@label:color"
+msgid "Faint Blue"
+msgstr "Izrazita plava"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Magenta"
+msgctxt "@label:color"
+msgid "Faint Magenta"
+msgstr "Izrazita purpurna"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright Cyan"
+msgctxt "@label:color"
+msgid "Faint Cyan"
+msgstr "Izrazita tirkizna"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Bright White"
+msgctxt "@label:color"
+msgid "Faint White"
+msgstr "Izrazita bijela"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:43
+#, fuzzy, kde-format
+#| msgctxt "@info:accessibility"
+#| msgid "Current color: %1. Opens a color chooser."
+msgctxt "@info:accessibility"
+msgid "Uses the normal color, %1. Opens a color chooser."
+msgstr "Trenutna boja: %1. Otvara birač boja."
+
+#: src/declarative/settings/ColorSchemeEditor.qml:44
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Current color: %1. Opens a color chooser."
 msgstr "Trenutna boja: %1. Otvara birač boja."
 
-#: src/declarative/settings/ColorSchemeEditor.qml:73
+#: src/declarative/settings/ColorSchemeEditor.qml:93
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Uses the normal color"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:102
+#, kde-format
+msgctxt "@action:button %1 is a color name"
+msgid "Use normal color for %1"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:130
 #, kde-format
 msgctxt "@label:color"
 msgid "%1:"
 msgstr "%1:"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:159
+#: src/declarative/settings/ColorSchemeEditor.qml:234
 #: src/declarative/settings/PresetsSettings.qml:101
 #: src/declarative/settings/PresetsSettings.qml:440
 #, kde-format
@@ -1050,102 +1402,156 @@ msgctxt "@action:button"
 msgid "Save"
 msgstr "Sačuvaj"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:167
+#: src/declarative/settings/ColorSchemeEditor.qml:242
 #, kde-format
 msgctxt "@title:window"
 msgid "Duplicate Color Scheme"
 msgstr "Dupliranje šeme boja"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:167
+#: src/declarative/settings/ColorSchemeEditor.qml:242
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit Color Scheme"
 msgstr "Uređivanje šeme boja"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:195
+#: src/declarative/settings/ColorSchemeEditor.qml:270
 #, kde-format
 msgctxt "@title:group"
 msgid "Preview"
 msgstr "Pregled"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:206
+#: src/declarative/settings/ColorSchemeEditor.qml:281
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Color scheme preview"
 msgstr "Pregled šeme boja"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:217
+#: src/declarative/settings/ColorSchemeEditor.qml:292
 #, kde-format
 msgctxt "@info color scheme preview. Keep the shell command syntax intact."
 msgid "user@host:~/Documents $ echo \"Hello, world\""
 msgstr "korisnik@domaćin:~/Dokumenti $ echo \"Zdravo, svijete\""
 
-#: src/declarative/settings/ColorSchemeEditor.qml:235
+#: src/declarative/settings/ColorSchemeEditor.qml:301
+#, kde-format
+msgctxt "@info color scheme preview"
+msgid "Bold text"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:320
 #, kde-format
 msgctxt "@info short color sample"
 msgid "Aa"
 msgstr "Aa"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:259
+#: src/declarative/settings/ColorSchemeEditor.qml:345
 #: src/declarative/settings/PresetsSettings.qml:230
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Name:"
 msgstr "Ime:"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:269
+#: src/declarative/settings/ColorSchemeEditor.qml:355
 #, kde-format
 msgctxt "@label:color"
 msgid "Text:"
 msgstr "Tekst:"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:272
+#: src/declarative/settings/ColorSchemeEditor.qml:358
 #, kde-format
 msgctxt "@title:window"
 msgid "Text Color"
 msgstr "Boja teksta"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:273
+#: src/declarative/settings/ColorSchemeEditor.qml:359
 #, kde-format
 msgctxt "@label:color"
 msgid "Text"
 msgstr "Tekst"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:280
+#: src/declarative/settings/ColorSchemeEditor.qml:365
+#, kde-format
+msgctxt "@label:color"
+msgid "Bold text:"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:367
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Text"
+msgctxt "@label:color"
+msgid "Bold Text"
+msgstr "Tekst"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:375
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint text:"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:377
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Text"
+msgstr ""
+
+#: src/declarative/settings/ColorSchemeEditor.qml:383
 #, kde-format
 msgctxt "@label:color"
 msgid "Background:"
 msgstr "Pozadina:"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:283
+#: src/declarative/settings/ColorSchemeEditor.qml:386
 #, kde-format
 msgctxt "@title:window"
 msgid "Background Color"
 msgstr "Boja pozadine"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:284
+#: src/declarative/settings/ColorSchemeEditor.qml:387
 #, kde-format
 msgctxt "@label:color"
 msgid "Background"
 msgstr "Pozadina"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:290
+#: src/declarative/settings/ColorSchemeEditor.qml:393
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Background:"
+msgctxt "@label:color"
+msgid "Faint background:"
+msgstr "Pozadina:"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:395
+#, fuzzy, kde-format
+#| msgctxt "@label:color"
+#| msgid "Background"
+msgctxt "@label:color"
+msgid "Faint Background"
+msgstr "Pozadina"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:400
 #, kde-format
 msgctxt "@title:group"
 msgid "Terminal Colors"
 msgstr "Boje terminala"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:304
+#: src/declarative/settings/ColorSchemeEditor.qml:414
 #, kde-format
 msgctxt "@label:column"
 msgid "Normal"
 msgstr "Normalna"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:312
+#: src/declarative/settings/ColorSchemeEditor.qml:422
 #, kde-format
 msgctxt "@label:column"
 msgid "Bright"
 msgstr "Izrazita"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:430
+#, kde-format
+msgctxt "@label:column"
+msgid "Faint"
+msgstr ""
 
 #: src/declarative/settings/PresetsSettings.qml:23
 #, kde-format
@@ -1569,122 +1975,85 @@ msgctxt "@option:check"
 msgid "Blink cursor"
 msgstr "Trepćući kursor"
 
-#: src/declarative/TerminalPane.qml:17
+#: src/declarative/TerminalPane.qml:18
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal: %1"
 msgstr "Terminal: %1"
 
-#: src/declarative/TerminalPane.qml:17
+#: src/declarative/TerminalPane.qml:18
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/declarative/TerminalSearchBar.qml:70
+#: src/declarative/TerminalSearchBar.qml:74
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Find in terminal…"
 msgstr "Nađi u terminalu…"
 
-#: src/declarative/TerminalSearchBar.qml:71
+#: src/declarative/TerminalSearchBar.qml:75
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Find in terminal"
 msgstr "Nađi u terminalu"
 
-#: src/declarative/TerminalSearchBar.qml:135
+#: src/declarative/TerminalSearchBar.qml:142
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Searching terminal output"
 msgstr "Pretražujem izlaz terminala"
 
-#: src/declarative/TerminalSearchBar.qml:152
+#: src/declarative/TerminalSearchBar.qml:159
 #, kde-format
 msgctxt "@action:button"
 msgid "Next Match"
 msgstr "Sljedeće poklapanje"
 
-#: src/declarative/TerminalSearchBar.qml:166
+#: src/declarative/TerminalSearchBar.qml:173
 #, kde-format
 msgctxt "@action:button"
 msgid "Previous Match"
 msgstr "Prethodno poklapanje"
 
-#: src/declarative/TerminalSearchBar.qml:180
+#: src/declarative/TerminalSearchBar.qml:187
 #, kde-format
 msgctxt "@action:button"
 msgid "Close Find Bar"
 msgstr "Zatvori traku pretrage"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring activity and silence"
 msgstr "Nadgledanje aktivnosti i tišine"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring activity"
 msgstr "Nadgledanje aktivnosti"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring silence"
 msgstr "Nadgledanje tišine"
 
-#: src/declarative/TerminalTabButton.qml:33
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Progress: %1%"
-msgstr "Napredak: %1%"
-
-#: src/declarative/TerminalTabButton.qml:33
-#: src/declarative/TerminalTabButton.qml:37
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "In progress"
-msgstr "U toku"
-
-#: src/declarative/TerminalTabButton.qml:35
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Error: %1%"
-msgstr "Greška: %1%"
-
-#: src/declarative/TerminalTabButton.qml:35
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Error"
-msgstr "Greška"
-
-#: src/declarative/TerminalTabButton.qml:39
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Paused: %1%"
-msgstr "Pauzirano: %1%"
-
-#: src/declarative/TerminalTabButton.qml:39
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Paused"
-msgstr "Pauzirano"
-
-#: src/declarative/TerminalTabButton.qml:67
+#: src/declarative/TerminalTabButton.qml:55
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "%1, needs attention"
 msgstr "%1, traži pažnju"
 
-#: src/declarative/TerminalTabButton.qml:67 src/kpart/Part.cpp:440
+#: src/declarative/TerminalTabButton.qml:55 src/kpart/Part.cpp:442
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "%1, new output"
 msgstr "%1, novi izlaz"
 
-#: src/declarative/TerminalTabButton.qml:120
+#: src/declarative/TerminalTabButton.qml:117
 #, kde-format
 msgctxt "@action:button"
 msgid "Close %1"
@@ -1696,33 +2065,33 @@ msgctxt "@action:button"
 msgid "Scroll Tabs Left"
 msgstr "Klizaj jezičke ulijevo"
 
-#: src/declarative/TerminalTabs.qml:428
+#: src/declarative/TerminalTabs.qml:490
 #, kde-format
 msgctxt "@action:button"
 msgid "Scroll Tabs Right"
 msgstr "Klizaj jezičke udesno"
 
-#: src/DesktopIntegration.cpp:77
+#: src/DesktopIntegration.cpp:79
 #, kde-format
 msgid "Terminal Notification"
 msgstr "Obavještenje terminala"
 
-#: src/DesktopIntegration.cpp:81
+#: src/DesktopIntegration.cpp:83
 #, kde-format
 msgid "Terminal Activity"
 msgstr "Aktivnost terminala"
 
-#: src/DesktopIntegration.cpp:81
+#: src/DesktopIntegration.cpp:83
 #, kde-format
 msgid "New output in %1"
 msgstr "Novi izlaz u %1"
 
-#: src/DesktopIntegration.cpp:87
+#: src/DesktopIntegration.cpp:89
 #, kde-format
 msgid "Terminal Silence"
 msgstr "Tišina terminala"
 
-#: src/DesktopIntegration.cpp:88
+#: src/DesktopIntegration.cpp:90
 #, kde-format
 msgid "No output in %2 for %1 second"
 msgid_plural "No output in %2 for %1 seconds"
@@ -1731,278 +2100,331 @@ msgstr[1] "U %2 nema izlaza već %1 sekunde"
 msgstr[2] "U %2 nema izlaza već %1 sekundi"
 msgstr[3] "U %2 nema izlaza već jednu sekundu"
 
-#: src/DesktopIntegration.cpp:174 src/DesktopIntegration.cpp:200
+#: src/DesktopIntegration.cpp:176 src/DesktopIntegration.cpp:202
 #, kde-format
 msgid "This terminal is no longer available."
 msgstr "Ovaj terminal više nije dostupan."
 
-#: src/DesktopIntegration.cpp:180
+#: src/DesktopIntegration.cpp:182
 #, kde-format
 msgid "Choose a local file to save terminal output."
 msgstr "Izaberite lokalni fajl za upisivanje izlaza terminala."
 
-#: src/DesktopIntegration.cpp:190
+#: src/DesktopIntegration.cpp:192
 #, kde-format
 msgid "Could not save terminal output: %1"
 msgstr "Ne mogu da sačuvam izlaz terminala: %1"
 
-#: src/DesktopIntegration.cpp:208
+#: src/DesktopIntegration.cpp:210
 #, kde-format
 msgid "The terminal's current folder is no longer available."
 msgstr "Trenutna fascikla terminala više nije dostupna."
 
-#: src/DesktopIntegration.cpp:239
+#: src/DesktopIntegration.cpp:241
 #, kde-format
 msgid "Could not launch the desktop application: %1"
 msgstr "Ne mogu da pokrenem program površi: %1"
 
-#: src/DesktopIntegration.cpp:274
+#: src/DesktopIntegration.cpp:276
 #, kde-format
 msgid "Could not open the link: %1"
 msgstr "Ne mogu da otvorim vezu: %1"
 
-#: src/DesktopIntegration.cpp:283
+#: src/DesktopIntegration.cpp:285
 #, kde-format
 msgid "Terminal Bell"
 msgstr "Zvono terminala"
 
-#: src/DesktopIntegration.cpp:315
+#: src/DesktopIntegration.cpp:317
 #, kde-format
 msgid "Show Terminal"
 msgstr "Prikaži terminal"
 
-#: src/kpart/Part.cpp:125 src/kpart/Part.cpp:142
+#: src/kpart/Part.cpp:127 src/kpart/Part.cpp:144
 #, kde-format
 msgid "Kwi Terminal"
 msgstr "Terminal Kwi"
 
-#: src/kpart/Part.cpp:329
+#: src/kpart/Part.cpp:331
 #, kde-format
 msgid "Paste Multiple Lines?"
 msgstr "Nalijepiti više redova?"
 
-#: src/kpart/Part.cpp:330
+#: src/kpart/Part.cpp:332
 #, kde-format
 msgid "Pasting this text may run commands."
 msgstr "Naljepljivanje ovog teksta može pokrenuti naredbe."
 
-#: src/kpart/Part.cpp:339
+#: src/kpart/Part.cpp:341
 #, kde-format
 msgid "Paste"
 msgstr "Nalijepi"
 
-#: src/kpart/Part.cpp:664
+#: src/kpart/Part.cpp:668
 #, kde-format
 msgid "The supplied terminal descriptor is invalid."
 msgstr "Zadati opisnik terminala nije ispravan."
 
-#: src/kpart/Part.cpp:769
+#: src/kpart/Part.cpp:773
 #, kde-format
 msgid "Paste Selection"
 msgstr "Nalijepi izbor"
 
-#: src/kpart/Part.cpp:834
+#: src/kpart/Part.cpp:838
 #, kde-format
 msgid "Clear Scrollback"
 msgstr "Očisti prepis"
 
-#: src/kpart/Part.cpp:858
+#: src/kpart/Part.cpp:862
 #, kde-format
 msgid "Reset Zoom"
 msgstr "Resetuj uveličanje"
 
-#: src/kpart/Part.cpp:875
+#: src/kpart/Part.cpp:879
 #, kde-format
 msgid "Monitor for Activity"
 msgstr "Nadgledaj aktivnost"
 
-#: src/kpart/Part.cpp:880
+#: src/kpart/Part.cpp:884
 #, kde-format
 msgid "Monitor for Silence"
 msgstr "Nadgledaj tišinu"
 
-#: src/kpart/Part.cpp:886
+#: src/kpart/Part.cpp:890
 #, kde-format
 msgid "New Tab"
 msgstr "Novi jezičak"
 
-#: src/kpart/Part.cpp:890
+#: src/kpart/Part.cpp:894
 #, kde-format
 msgid "Rename Tab…"
 msgstr "Preimenuj jezičak…"
 
-#: src/kpart/Part.cpp:894
+#: src/kpart/Part.cpp:898
 #, kde-format
 msgid "Next Tab"
 msgstr "Sljedeći jezičak"
 
-#: src/kpart/Part.cpp:902
+#: src/kpart/Part.cpp:906
 #, kde-format
 msgid "Previous Tab"
 msgstr "Prethodni jezičak"
 
-#: src/kpart/Part.cpp:910
+#: src/kpart/Part.cpp:914
 #, kde-format
 msgid "Close Tab"
 msgstr "Zatvori jezičak"
 
-#: src/kpart/Part.cpp:914
+#: src/kpart/Part.cpp:918
 #, kde-format
 msgid "Configure Kwi…"
 msgstr "Podesi Kwi…"
 
-#: src/kpart/Part.cpp:919
+#: src/kpart/Part.cpp:923
 #, kde-format
 msgid "Manage Presets…"
 msgstr "Upravljaj pretpodešavanjima…"
 
-#: src/kpart/Part.cpp:923
+#: src/kpart/Part.cpp:927
 #, kde-format
 msgid "Edit Current Preset…"
 msgstr "Uredi tekuće pretpodešavanje…"
 
-#: src/kpart/Part.cpp:990
+#: src/kpart/Part.cpp:994
 #, kde-format
 msgid "Rename Tab"
 msgstr "Preimenovanje jezička"
 
-#: src/kpart/Part.cpp:991
+#: src/kpart/Part.cpp:995
 #, kde-format
 msgid "Tab name (leave empty to use the automatic title):"
 msgstr "Ime jezička (ostavite prazno za automatski naslov):"
 
-#: src/kpart/Part.cpp:1097
+#: src/kpart/Part.cpp:1101
 #, kde-format
 msgid "Save Terminal Output"
 msgstr "Upisivanje izlaza terminala"
 
-#: src/kpart/Part.cpp:1102
+#: src/kpart/Part.cpp:1106
 #, kde-format
 msgid "Text Files (*.txt)"
 msgstr "tekstualni fajlovi (*.txt)"
 
-#: src/kpart/Part.cpp:1117
+#: src/kpart/Part.cpp:1121
 #, kde-format
 msgid "Close Running Command?"
 msgstr "Zatvoriti naredbu koja se izvršava?"
 
-#: src/kpart/Part.cpp:1124
+#: src/kpart/Part.cpp:1128
 #, kde-format
 msgid "Closing “%1” will stop its running command."
 msgstr "Zatvaranje „%1“ zaustaviće naredbu koja se u njemu izvršava."
 
-#: src/kpart/Part.cpp:1125
+#: src/kpart/Part.cpp:1129
 #, kde-format
 msgid "Close Terminal"
 msgstr "Zatvori terminal"
 
-#: src/main.cpp:33
+#: src/main.cpp:57
 #, kde-format
 msgid "-e requires a program."
 msgstr "-e zahtijeva program."
 
-#: src/main.cpp:37
+#: src/main.cpp:61
 #, kde-format
 msgid "--preset requires a preset name."
 msgstr "--preset zahtijeva ime pretpodešavanja."
 
-#: src/main.cpp:83
+#: src/main.cpp:68
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--split requires --target."
+msgstr "--preset zahtijeva ime pretpodešavanja."
+
+#: src/main.cpp:72
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--target requires --split."
+msgstr "--preset zahtijeva ime pretpodešavanja."
+
+#: src/main.cpp:77
+#, kde-format
+msgid "Unknown split direction: %1."
+msgstr ""
+
+#: src/main.cpp:81
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--target requires a valid session ID."
+msgstr "--preset zahtijeva ime pretpodešavanja."
+
+#: src/main.cpp:85
+#, kde-format
+msgid ""
+"--split cannot be combined with --new-tab, --fullscreen, or --tab-title."
+msgstr ""
+
+#: src/main.cpp:134
 #, kde-format
 msgid "Kwi"
 msgstr "Kwi"
 
-#: src/main.cpp:85
+#: src/main.cpp:136
 #, kde-format
 msgid "A modern and fast terminal"
 msgstr "Moderan i brz terminal"
 
-#: src/main.cpp:87
+#: src/main.cpp:138
 #, kde-format
 msgid "© 2026 Kwi contributors"
 msgstr "© 2026 doprinosioci Kwi"
 
-#: src/main.cpp:90
+#: src/main.cpp:141
 #, kde-format
 msgid "Ghostty"
 msgstr "Ghostty"
 
-#: src/main.cpp:91
+#: src/main.cpp:142
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
 msgid "Your names"
 msgstr "Nemanja Hiršl"
 
-#: src/main.cpp:91
+#: src/main.cpp:142
 #, kde-format
 msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "nemhirsl@gmail.com"
 
-#: src/main.cpp:100
+#: src/main.cpp:151
 #, kde-format
 msgid "Start in this directory."
 msgstr "Počni u ovoj fascikli."
 
-#: src/main.cpp:100
+#: src/main.cpp:151
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "directory"
 msgstr "fascikla"
 
-#: src/main.cpp:101
+#: src/main.cpp:152
 #, kde-format
 msgid "Start with this terminal preset."
 msgstr "Počni sa ovim pretpodešavanjem terminala."
 
-#: src/main.cpp:101
+#: src/main.cpp:152
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "name"
 msgstr "ime"
 
-#: src/main.cpp:102
+#: src/main.cpp:153
 #, kde-format
 msgid "Keep the terminal open after its command exits."
 msgstr "Drži terminal otvorenim pošto se njegova naredba završi."
 
-#: src/main.cpp:103
+#: src/main.cpp:154
 #, kde-format
 msgid "Open a tab in the most recently active window."
 msgstr "Otvori jezičak u posljednje aktivnom prozoru."
 
-#: src/main.cpp:104
+#: src/main.cpp:155
 #, kde-format
 msgid "Open the window in full screen."
 msgstr "Otvori prozor preko cijelog ekrana."
 
-#: src/main.cpp:106
+#: src/main.cpp:157
+#, kde-format
+msgid "Split the target pane (%1)."
+msgstr ""
+
+#: src/main.cpp:158
+#, fuzzy, kde-format
+#| msgctxt "@info:shell command-line argument"
+#| msgid "directory"
+msgctxt "@info:shell command-line argument"
+msgid "direction"
+msgstr "fascikla"
+
+#: src/main.cpp:160
+#, kde-format
+msgid "Target the pane identified by %1."
+msgstr ""
+
+#: src/main.cpp:161
+#, kde-format
+msgctxt "@info:shell command-line argument"
+msgid "id"
+msgstr ""
+
+#: src/main.cpp:163
 #, kde-format
 msgid "Set the initial tab title."
 msgstr "Postavi početni naslov jezička."
 
-#: src/main.cpp:106
+#: src/main.cpp:163
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "title"
 msgstr "naslov"
 
-#: src/main.cpp:107
+#: src/main.cpp:164
 #, kde-format
 msgid "Run the specified program."
 msgstr "Izvrši zadati program."
 
-#: src/main.cpp:108
+#: src/main.cpp:165
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "program"
 msgstr "program"
 
-#: src/main.cpp:109
+#: src/main.cpp:166
 #, kde-format
 msgid "Optional program and its arguments."
 msgstr "Opcioni program i njegovi argumenti."
 
-#: src/main.cpp:110
+#: src/main.cpp:167
 #, kde-format
 msgctxt "@info:shell command-line syntax"
 msgid "[program [arguments…]]"
@@ -2151,7 +2573,7 @@ msgid "This file does not contain a valid terminal color scheme."
 msgstr "Ovaj fajl ne sadrži ispravnu šemu boja terminala."
 
 #: src/settings/TerminalPaletteModel.cpp:196
-#: src/settings/TerminalPaletteModel.cpp:345
+#: src/settings/TerminalPaletteModel.cpp:370
 #, kde-format
 msgctxt "@info"
 msgid "The color scheme directory could not be created."
@@ -2170,45 +2592,47 @@ msgid "Only color schemes imported or created in Kwi can be removed."
 msgstr ""
 "Ukloniti se mogu samo šeme boja uvezene ili napravljene u programu Kwi."
 
-#: src/settings/TerminalPaletteModel.cpp:279
+#: src/settings/TerminalPaletteModel.cpp:296
 #, kde-format
 msgctxt "@item color scheme"
 msgid "Copy of %1"
 msgstr "%1 (kopija)"
 
-#: src/settings/TerminalPaletteModel.cpp:279
+#: src/settings/TerminalPaletteModel.cpp:296
 #, kde-format
 msgctxt "@item color scheme"
 msgid "%1 (Modified)"
 msgstr "%1 (izmijenjena)"
 
-#: src/settings/TerminalPaletteModel.cpp:322
-#, kde-format
+#: src/settings/TerminalPaletteModel.cpp:348
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid "Choose an opaque foreground, background, and all 16 terminal colors."
 msgctxt "@info"
-msgid "Choose an opaque foreground, background, and all 16 terminal colors."
+msgid "Choose opaque text, background, and terminal colors."
 msgstr "Izaberite neprozirne boje za ispis, pozadinu i svih 16 boja terminala."
 
-#: src/settings/TerminalPaletteModel.cpp:339
+#: src/settings/TerminalPaletteModel.cpp:364
 #, kde-format
 msgctxt "@info"
 msgid "This color scheme cannot be overwritten. Create a new copy instead."
 msgstr ""
 "Ova šema boja ne može da se prebriše. Umjesto toga napravite novu kopiju."
 
-#: src/settings/TerminalPaletteModel.cpp:368
+#: src/settings/TerminalPaletteModel.cpp:415
 #, kde-format
 msgctxt "@info"
 msgid "The color scheme could not be saved."
 msgstr "Ne mogu da sačuvam šemu boja."
 
-#: src/settings/TerminalPaletteModel.cpp:386
+#: src/settings/TerminalPaletteModel.cpp:433
 #, kde-format
 msgctxt "@info"
 msgid ""
 "Enter a color scheme name of 1 to 80 characters without control characters."
 msgstr "Unesite ime šeme boja od 1 do 80 znakova, bez kontrolnih znakova."
 
-#: src/settings/TerminalPaletteModel.cpp:397
+#: src/settings/TerminalPaletteModel.cpp:444
 #, kde-format
 msgctxt "@info"
 msgid "A color scheme with this name already exists. Choose another name."
@@ -2269,7 +2693,7 @@ msgstr "Izaberite lokalno pretpodešavanje terminala Kwi."
 msgid "This file is not a valid Kwi launch preset."
 msgstr "Ovaj fajl nije ispravno pretpodešavanje pokretanja Kwi."
 
-#: src/settings/TerminalSettings.cpp:163
+#: src/settings/TerminalSettings.cpp:166
 #, kde-format
 msgctxt "@info title format preview"
 msgid "Shell"
@@ -2308,12 +2732,19 @@ msgctxt "@title:menu"
 msgid "Search for '%1' with"
 msgstr "Potraži „%1“ pomoću"
 
-#: src/WindowManager.cpp:331
+#: src/WindowManager.cpp:464
 #, kde-format
 msgid "Could not initialize terminal graphics: %1"
 msgstr "Ne mogu da pripremim grafiku terminala: %1"
 
-#: src/WindowManager.cpp:554
+#: src/WindowManager.cpp:687
 #, kde-format
 msgid "The terminal preset %1 is not available."
 msgstr "Pretpodešavanje terminala %1 nije dostupno."
+
+#: src/WindowManager.cpp:713
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid "The terminal preset is no longer available."
+msgid "The target terminal pane is no longer available."
+msgstr "Pretpodešavanje terminala više nije dostupno."

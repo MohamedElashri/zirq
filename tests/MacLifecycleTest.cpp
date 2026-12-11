@@ -3,7 +3,7 @@
 
 #include "MacGuiTestSupport.h"
 #include "OutputSaveJob.h"
-#include "SessionModel.h"
+#include "TabModel.h"
 #include "TerminalSession.h"
 #include "TerminalView.h"
 #include "WindowManager.h"
@@ -260,7 +260,7 @@ private Q_SLOTS:
                 return producer->isFinished();
             },
             30000));
-        model->closeSession(1);
+        model->closeTab(1);
         QTRY_COMPARE_WITH_TIMEOUT(model->count(), 1, 5000);
         auto original = std::make_unique<QMimeData>();
         if (const auto *clipboard = QGuiApplication::clipboard()->mimeData()) {
@@ -283,8 +283,8 @@ private Q_SLOTS:
             return session->isBusy();
         };
         QTRY_VERIFY_WITH_TIMEOUT(busy() && session->foregroundCommandName() == QLatin1String("sleep"), 5000);
-        QSignalSpy confirmation{model, &Kwi::SessionModel::closeConfirmationRequested};
-        model->closeSession(0);
+        QSignalSpy confirmation{model, &Kwi::TabModel::closeConfirmationRequested};
+        model->closeTab(0);
         QTRY_COMPARE_WITH_TIMEOUT(confirmation.count(), 1, 5000);
         model->cancelClose(confirmation.first().first().toULongLong());
         view->forceActiveFocus();
@@ -349,7 +349,7 @@ private Q_SLOTS:
                 },
                 5000));
             QVERIFY(session->historyText().contains(QLatin1String("KWI_CYCLE_DONE")));
-            model->closeSession(model->currentIndex());
+            model->closeTab(model->currentIndex());
             QTRY_COMPARE_WITH_TIMEOUT(model->count(), 1, 5000);
             if ((n + 1) % 20 == 0) {
                 QTest::qWait(100);

@@ -13,11 +13,11 @@ class subinfo(info.infoclass):
 
     def setTargets(self):
         self.description = "Pinned native arm64 Zig compiler for libghostty-vt"
-        self.targets["0.17.0"] = "https://ziglang.org/download/0.17.0/zig-aarch64-macos-0.17.0.tar.xz"
-        self.targetDigests["0.17.0"] = (["b607e9b9234790a008116ae5bdb71c6243b84b9fb42a53a9e70fde41c06c536a"], CraftHash.HashAlgorithm.SHA256)
-        self.targetInstSrc["0.17.0"] = "zig-aarch64-macos-0.17.0"
-        self.targetInstallPath["0.17.0"] = "dev-utils/zig"
-        self.defaultTarget = "0.17.0"
+        self.targets["0.17.1"] = "https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz"
+        self.targetDigests["0.17.1"] = (["75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d"], CraftHash.HashAlgorithm.SHA256)
+        self.targetInstSrc["0.17.1"] = "zig-aarch64-macos-0.17.1"
+        self.targetInstallPath["0.17.1"] = "dev-utils/zig"
+        self.defaultTarget = "0.17.1"
 
     def setDependencies(self):
         self.buildDependencies["virtual/base"] = None

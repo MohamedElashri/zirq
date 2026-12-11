@@ -3,7 +3,8 @@
 
 add_library(kwi-core STATIC
     TerminalSession.cpp
-    SessionModel.cpp
+    TabModel.cpp
+    TerminalTab.cpp PaneNode.cpp
     RunningCommandCheck.cpp
     DesktopIntegration.cpp
     settings/TerminalSettings.cpp settings/SettingsConstraints_p.h
@@ -13,7 +14,7 @@ add_library(kwi-core STATIC
     settings/TerminalPaletteModel.cpp
 )
 kconfig_add_kcfg_files(kwi-core GENERATE_MOC settings/TerminalPreferences.kcfgc)
-install(FILES settings/TerminalPreferences.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+install(FILES settings/kwi.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
 target_include_directories(kwi-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_BINARY_DIR}")
 target_link_libraries(kwi-core
     PUBLIC Qt6::Core Qt6::Gui Qt6::QmlIntegration KF6::ConfigCore KF6::ConfigGui
@@ -56,6 +57,14 @@ if(BUILD_APP)
         declarative/ActionDefinitions.qml
         declarative/Main.qml
         declarative/ZirqAboutPage.qml
+        declarative/TerminalWorkspace.qml
+        declarative/PaneContent.qml
+        declarative/PaneDrag.qml
+        declarative/PaneDropArea.qml
+        declarative/PaneTree.qml
+        declarative/PaneHeader.qml
+        declarative/PaneActions.qml
+        declarative/SessionProgress.qml
         declarative/TabCloseButton.qml
         declarative/TerminalTabButton.qml
         declarative/TerminalTabs.qml
@@ -90,7 +99,7 @@ qt_add_qml_module(kwi-ui
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/org/kde/kwi"
     CLASS_NAME KwiTerminalPlugin
     QML_FILES ${kwi_qml_files}
-    DEPENDENCIES org.kde.kwi.terminal
+    DEPENDENCIES TARGET kwi-terminal
     SOURCES ${kwi_ui_sources}
 )
 qt_generate_foreign_qml_types(kwi-core kwi-ui)

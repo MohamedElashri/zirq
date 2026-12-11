@@ -21,6 +21,7 @@
 #include <cstring>
 #include <poll.h>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <unistd.h>
 #include <utility>
 
@@ -99,6 +100,15 @@ bool PtyProcess::initialize(std::unique_ptr<ProcessController> controller, int m
 
         return false;
     }
+
+#ifdef IUTF8
+    if (masterFd < 0) {
+        if (termios attributes{}; device()->tcGetAttr(&attributes)) {
+            attributes.c_iflag |= IUTF8;
+            device()->tcSetAttr(&attributes);
+        }
+    }
+#endif
 
 #ifdef Q_OS_MACOS
     if (directRead) {

@@ -4,7 +4,8 @@
 #include "DesktopIntegration.h"
 #include "MacGuiTestSupport.h"
 #include "OutputSaveJob.h"
-#include "SessionModel.h"
+#include "TabModel.h"
+#include "TerminalTab.h"
 #include "TerminalSearch.h"
 #include "TerminalSession.h"
 #include "TerminalView.h"
@@ -214,11 +215,11 @@ private Q_SLOTS:
 
         const auto saved = m_presets->preset(name);
         QVERIFY(saved && saved->editable && QFile::exists(saved->path));
-        Kwi::SessionModel sessions{m_settings.get(), m_presets.get()};
+        Kwi::TabModel sessions{m_settings.get(), m_presets.get()};
         const auto close = qScopeGuard([&] {
             sessions.closeAll(true);
         });
-        QVERIFY(sessions.launchSession({}));
+        QVERIFY(sessions.launchTab({}));
         auto *active = sessions.currentSession();
         QTRY_VERIFY_WITH_TIMEOUT(active->historyText().contains(QLatin1String("KWI_PRESET_READY:literal = spaced ; $HOME")), 5000);
         QTRY_COMPARE_WITH_TIMEOUT(normalized(active->workingDirectory()), normalized(directory.path()), 5000);
@@ -415,17 +416,17 @@ private Q_SLOTS:
         auto *source = windows.sessions(first);
         auto *session = source->currentSession();
         QTRY_VERIFY_WITH_TIMEOUT(session->isActive(), 5000);
-        QCOMPARE(session->customTitle(), options.title);
+        QCOMPARE(source->currentTab()->customTitle(), options.title);
         QTRY_COMPARE_WITH_TIMEOUT(normalized(session->workingDirectory()), normalized(directory.path()), 5000);
         const auto pid = session->processId();
         QVERIFY(session->sendInput(QStringLiteral("printf 'KWI_SESSION_BEFORE\\n'\n")));
         QTRY_VERIFY_WITH_TIMEOUT(session->historyText().contains(QLatin1String("KWI_SESSION_BEFORE\n")), 5000);
-        source->newSession();
+        source->newTab();
         QCOMPARE(source->count(), 2);
         QTRY_VERIFY_WITH_TIMEOUT(source->currentSession()->isActive(), 5000);
         QTRY_COMPARE_WITH_TIMEOUT(normalized(source->currentSession()->workingDirectory()), normalized(directory.path()), 5000);
         auto *secondSession = source->currentSession();
-        source->moveSession(1, 0);
+        source->moveTab(1, 0);
         QCOMPARE(source->currentSession(), secondSession);
         source->setCurrentIndex(source->indexOf(session));
         source->activateLastUsed();
@@ -435,15 +436,15 @@ private Q_SLOTS:
         auto *second = windows.launch(options);
         QVERIFY(second && activateMacTestWindow(second, 10000));
         auto *destination = windows.sessions(second);
-        const auto token = windows.beginTabDrag(source, session);
-        QVERIFY(!token.isEmpty() && windows.acceptsTabDrag(token));
+        const auto token = windows.beginTabDrag(source, source->tabForSession(session));
+        QVERIFY(!token.isEmpty() && windows.acceptsDrag(token));
         QVERIFY(!windows.dropTab(QStringLiteral("invalid"), destination, 0));
         QVERIFY(windows.dropTab(token, destination, 0));
-        windows.finishTabDrag(token, int(Qt::MoveAction));
+        windows.finishDrag(token, int(Qt::MoveAction));
         QTRY_VERIFY_WITH_TIMEOUT(destination->indexOf(session) >= 0, 5000);
         QCOMPARE(session->processId(), pid);
         QVERIFY(source->indexOf(session) < 0);
-        destination->detachSession(destination->indexOf(session));
+        destination->detachTab(destination->indexOf(session));
         QTRY_COMPARE_WITH_TIMEOUT(windows.count(), 3, 5000);
         QCOMPARE(session->processId(), pid);
         QVERIFY(session->sendInput(QStringLiteral("printf 'KWI_SESSION_AFTER\\n'\n")));
@@ -458,7 +459,7 @@ private Q_SLOTS:
 
     void desktopLinksAndWebProviders()
     {
-        Kwi::SessionModel sessions{m_settings.get(), m_presets.get()};
+        Kwi::TabModel sessions{m_settings.get(), m_presets.get()};
         Kwi::DesktopIntegration desktop{&sessions};
         QDesktopServices::setUrlHandler(QStringLiteral("https"), this, "opened");
         QDesktopServices::setUrlHandler(QStringLiteral("file"), this, "opened");

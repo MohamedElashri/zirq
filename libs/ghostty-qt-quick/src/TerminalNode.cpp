@@ -44,7 +44,7 @@ namespace
 struct Vertex {
     float x, y, u, v;
     float r, g, b, a;
-    float cellX, cellY, cellWidth, cellHeight;
+    float rasterX, rasterY, variantWidth, variantHeight;
 };
 
 const QSGGeometry::AttributeSet &attributes()
@@ -369,7 +369,7 @@ public:
                 QColor color,
                 const QRectF &sampleBounds = QRectF(0, 0, 1, 1),
                 bool pixelAligned = true,
-                const QRectF &cell = {})
+                const QRectF &rasterRect = {})
     {
         if (!image.page || rect.isEmpty()) {
             return;
@@ -422,7 +422,7 @@ public:
         auto *quad = vertices.data() + offset;
 
         for (int i{0}; i < 4; ++i) {
-            const QPointF cellOffset{cell.isEmpty() ? QPointF() : points[i] - cell.topLeft()};
+            const QPointF rasterOffset{rasterRect.isEmpty() ? QPointF() : points[i] - rasterRect.topLeft()};
             quad[i] = Vertex{float(points[i].x()),
                              float(points[i].y()),
                              float(coords[i].x()),
@@ -431,10 +431,10 @@ public:
                              green,
                              blue,
                              alpha,
-                             float(cellOffset.x()),
-                             float(cellOffset.y()),
-                             float(cell.width()),
-                             float(cell.height())};
+                             float(rasterOffset.x()),
+                             float(rasterOffset.y()),
+                             image.hasSizeVariants ? float(rasterRect.width()) : 0,
+                             image.hasSizeVariants ? float(rasterRect.height()) : 0};
         }
     }
 
@@ -538,11 +538,17 @@ public:
             node->appendChildNode(padding);
         }
 
+        // Make backgrounds and padding meet outside the grid clip to avoid scissor gaps.
+        defaultBackground = new QSGNode;
+        node->appendChildNode(defaultBackground);
+        belowBackground = new QSGClipNode;
+        node->appendChildNode(belowBackground);
+        cellBackground = new QSGNode;
+        node->appendChildNode(cellBackground);
         clip = new QSGClipNode;
-        clip->setIsRectangular(true);
         node->appendChildNode(clip);
 
-        for (auto *layer : {&defaultBackground, &belowBackground, &cellBackground, &belowText, &cellText, &aboveText, &cursor, &preedit}) {
+        for (auto *layer : {&belowText, &cellText, &aboveText, &cursor, &preedit}) {
             *layer = new QSGNode;
             clip->appendChildNode(*layer);
         }
@@ -552,6 +558,7 @@ public:
         QSGTransformNode *base{nullptr};
         QSGTransformNode *background{nullptr};
         QSGTransformNode *foreground{nullptr};
+        QRectF backgroundBounds;
         QVector<Cell> cells;
         BidiRow bidi;
         QRegion searchMatches;
@@ -572,7 +579,7 @@ public:
     std::array<QSGRectangleNode *, 4> background;
     QSGClipNode *clip;
     QSGNode *defaultBackground{nullptr};
-    QSGNode *belowBackground{nullptr};
+    QSGClipNode *belowBackground{nullptr};
     QSGNode *cellBackground{nullptr};
     QSGNode *belowText{nullptr};
     QSGNode *cellText{nullptr};
@@ -671,7 +678,7 @@ public:
                                 foreground(cell, column, rowCursorColumn, cells, image.format == GlyphImage::Format::Color),
                                 QRectF(0, 0, 1, 1),
                                 pixelAligned,
-                                image.hasSizeVariants ? rect : QRectF());
+                                rect);
             }
 
             left = right;
@@ -762,20 +769,20 @@ public:
         }
     }
 
-    void rebuildRow(Row &row, const QVector<Cell> &sourceCells, int rowCursorColumn, const BidiRow &bidi = {})
+    QVector<Cell> highlightedCells(const Row &row, const QVector<Cell> &sourceCells) const
     {
-        auto highlightedCells = sourceCells;
+        auto cells = sourceCells;
 
         for (const QRect &link : row.hoveredLink) {
             for (int column{link.left()}; column <= link.right(); ++column) {
-                auto &cell = highlightedCells[column];
+                auto &cell = cells[column];
                 cell.underline = cell.underline == 1 || (!cell.underline && (cell.flags & Underline)) ? 2 : 1;
             }
         }
 
         for (const QRect &match : row.searchMatches) {
             for (int column{match.left()}; column <= match.right(); ++column) {
-                auto &cell = highlightedCells[column];
+                auto &cell = cells[column];
                 cell.foreground = options.searchForeground.rgb();
                 cell.background = options.searchBackground.rgb();
                 cell.underlineColor = options.searchForeground.rgb();
@@ -783,27 +790,24 @@ public:
             }
         }
 
-        const auto &cells = std::as_const(highlightedCells);
+        return cells;
+    }
 
+    void rebuildBackground(Row &row, const QVector<Cell> &cells, int rowCursorColumn)
+    {
         if (row.base) {
             clearChildren(row.base);
         }
 
         clearChildren(row.background);
-        clearChildren(row.foreground);
         QVector<ColorQuad> backgrounds;
         QVector<ColorQuad> defaults;
-        QVector<ColorQuad> decorations;
-        QVector<ColorQuad> strikes;
-        GlyphGeometry decorationSprites{glyphBuffers};
-        GlyphGeometry glyphs{glyphBuffers};
         const qreal cw{metrics.cellSize.width()};
         const qreal ch{metrics.cellSize.height()};
-        row.blink = false;
+        const bool clipBackground{row.base && row.backgroundBounds != QRectF(0, 0, cells.size() * cw, ch)};
 
         for (int column{0}; column < cells.size(); ++column) {
             const Cell &cell = cells[column];
-            row.blink |= bool(cell.flags & Blink);
             QColor color;
 
             if (isCursorCell(column, rowCursorColumn, cells) && options.focused && frame.cursorStyle == CursorStyle::Block) {
@@ -822,23 +826,45 @@ public:
                     color.setAlphaF(qBound(qreal(0), options.backgroundOpacity, qreal(1)));
                 }
 
-                auto &quads = isDefault ? defaults : backgrounds;
-                const QRectF rect(column * cw, 0, cw, ch);
+                const QRectF cellRect(column * cw, 0, cw, ch);
+                const QRectF rect{clipBackground ? cellRect.intersected(row.backgroundBounds) : cellRect};
 
-                if (!quads.isEmpty() && quads.last().color == color && qFuzzyCompare(quads.last().rect.right(), rect.left())) {
-                    quads.last().rect.setRight(rect.right());
-                } else {
-                    quads += {rect, color};
+                if (!rect.isEmpty()) {
+                    auto &quads = isDefault ? defaults : backgrounds;
+
+                    if (!quads.isEmpty() && quads.last().color == color && qFuzzyCompare(quads.last().rect.right(), rect.left())) {
+                        quads.last().rect.setRight(rect.right());
+                    } else {
+                        quads += {rect, color};
+                    }
                 }
             }
-
-            decorate(decorations, strikes, decorationSprites, cell, column, rowCursorColumn, cells);
         }
 
         colorGeometry(row.background, backgrounds, statistics ? &*statistics : nullptr);
 
         if (row.base) {
             colorGeometry(row.base, defaults, statistics ? &*statistics : nullptr);
+        }
+    }
+
+    void rebuildRow(Row &row, const QVector<Cell> &sourceCells, int rowCursorColumn, const BidiRow &bidi = {})
+    {
+        const auto cells = highlightedCells(row, sourceCells);
+        rebuildBackground(row, cells, rowCursorColumn);
+        clearChildren(row.foreground);
+        QVector<ColorQuad> decorations;
+        QVector<ColorQuad> strikes;
+        GlyphGeometry decorationSprites{glyphBuffers};
+        GlyphGeometry glyphs{glyphBuffers};
+        const qreal cw{metrics.cellSize.width()};
+        const qreal ch{metrics.cellSize.height()};
+        row.blink = false;
+
+        for (int column{0}; column < cells.size(); ++column) {
+            const Cell &cell = cells[column];
+            row.blink |= bool(cell.flags & Blink);
+            decorate(decorations, strikes, decorationSprites, cell, column, rowCursorColumn, cells);
         }
 
         for (int begin{0}; begin < cells.size();) {
@@ -1192,6 +1218,7 @@ void TerminalNode::prepare(const Frame &frame, const Options &options)
     QColor background{frame.background};
     background.setAlphaF(qBound(qreal(0), options.backgroundOpacity, qreal(1)));
     setClipRect(d->clip, options.contentRect.intersected(options.rect));
+    setClipRect(d->belowBackground, options.contentRect.intersected(options.rect));
 
     if (fontChanged) {
         clearChildren(d->defaultBackground);
@@ -1335,6 +1362,14 @@ void TerminalNode::prepare(const Frame &frame, const Options &options)
         const QRegion matches{options.searchMatches.intersected(QRect(0, y, int(frame.rows[y].size()), 1)).translated(0, -y)};
         const QRegion link{options.hoveredLink.intersected(QRect(0, y, int(frame.rows[y].size()), 1)).translated(0, -y)};
 
+        const QPointF position{options.contentRect.x(), options.contentRect.y() + y * d->metrics.cellSize.height()};
+        const QRectF backgroundBounds = options.contentRect.intersected(options.rect)
+                                            .translated(-position)
+                                            .intersected(QRectF(0, 0, frame.rows[y].size() * d->metrics.cellSize.width(), d->metrics.cellSize.height()));
+
+        const bool backgroundChanged{row.backgroundBounds != backgroundBounds};
+        row.backgroundBounds = backgroundBounds;
+
         const auto bidi = options.bidiRows.value(y);
         if (row.bidi != bidi || appearanceChanged || cursorRowChanged || (blinkChanged && row.blink) || row.searchMatches != matches || row.hoveredLink != link
             || ((version != row.version || row.cells.isEmpty()) && row.cells != frame.rows[y])) {
@@ -1342,6 +1377,8 @@ void TerminalNode::prepare(const Frame &frame, const Options &options)
             row.hoveredLink = link;
             d->rebuildRow(row, frame.rows[y], cursorColumn, bidi);
             cursorContentChanged |= y == frame.cursor.y();
+        } else if (backgroundChanged) {
+            d->rebuildBackground(row, d->highlightedCells(row, frame.rows[y]), cursorColumn);
         }
 
         row.version = version;
@@ -1351,7 +1388,7 @@ void TerminalNode::prepare(const Frame &frame, const Options &options)
         }
 
         QMatrix4x4 transform;
-        transform.translate(options.contentRect.x(), options.contentRect.y() + y * d->metrics.cellSize.height());
+        transform.translate(position.x(), position.y());
 
         for (auto *node : {row.base, row.background, row.foreground}) {
             if (node->matrix() != transform) {

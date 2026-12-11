@@ -15,7 +15,7 @@ function(kwi_add_application_test name)
     add_test(NAME ${name} COMMAND ${kwi_test_launcher} $<TARGET_FILE:${name}>)
 endfunction()
 
-set(policy_tests launchsettingstest terminalpresetstest sessionmodeltest)
+set(policy_tests launchsettingstest terminalpresetstest sessionmodeltest terminaltabtest)
 foreach(test IN LISTS policy_tests)
     kwi_add_application_test(${test} kwi-core)
 endforeach()
@@ -24,18 +24,22 @@ set_tests_properties(${policy_tests} PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_P
 set_tests_properties(launchsettingstest PROPERTIES LABELS "unit;launch")
 set_tests_properties(terminalpresetstest PROPERTIES LABELS "integration;settings")
 set_tests_properties(sessionmodeltest PROPERTIES LABELS "integration;application")
+set_tests_properties(terminaltabtest PROPERTIES LABELS "unit;application")
 
 if(BUILD_APP)
     add_executable(applicationtest applicationtest.cpp)
     target_link_libraries(applicationtest PRIVATE Qt6::Test kwi-ui Qt6::Widgets KirigamiApp)
     target_compile_definitions(applicationtest PRIVATE QT_FORCE_ASSERTS)
     ecm_mark_as_test(applicationtest)
-    foreach(workflow IN ITEMS keyboardTabsAndSearch detachPreservesSession)
+    foreach(workflow IN ITEMS keyboardTabsAndSearch keyboardPanes closePaneButton detachPreservesSession pastePreview)
         add_test(NAME application-${workflow}
             COMMAND ${kwi_test_launcher} $<TARGET_FILE:applicationtest> ${workflow})
         set_tests_properties(application-${workflow} PROPERTIES
             TIMEOUT 60 LABELS "integration;application;gui" RESOURCE_LOCK kwi_gui)
     endforeach()
+
+    kwi_add_application_test(windowmanagertest kwi-ui Qt6::Widgets KirigamiApp KF6::I18nQml)
+    set_tests_properties(windowmanagertest PROPERTIES TIMEOUT 60 LABELS "integration;application;gui" RESOURCE_LOCK kwi_gui)
 
     # This suite isolates the Linux D-Bus activation service. macOS uses a local
     # activation socket and native settings paths, covered by macos-compatibility.

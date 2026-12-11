@@ -6,7 +6,7 @@
 #include "MacGuiTestSupport.h"
 #include "MacMetalTiming.h"
 #include "OutputSaveJob.h"
-#include "SessionModel.h"
+#include "TabModel.h"
 #include "Terminal.h"
 #include "TerminalSession.h"
 #include "TerminalView.h"
@@ -931,7 +931,7 @@ private Q_SLOTS:
                     },
                     5000));
                 QVERIFY(session->historyText().contains(QLatin1String("KWI_MEMORY_FIXED")));
-                model->closeSession(model->currentIndex());
+                model->closeTab(model->currentIndex());
                 QVERIFY(awaitGui(
                     [&] {
                         return model->count() == 1;

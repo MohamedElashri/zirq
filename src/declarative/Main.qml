@@ -18,6 +18,7 @@ import org.kde.kirigami.actioncollection as AC
 import org.kde.kirigami.delegates as KirigamiDelegates
 import org.kde.kirigamiaddons.settings as Settings
 import org.kde.kwi
+import org.kde.kwi.terminal as TerminalComponents
 
 Kirigami.ApplicationWindow {
     id: root
@@ -26,15 +27,15 @@ Kirigami.ApplicationWindow {
     required property PresetCatalog terminalPresets
     required property PresetEditor presetEditor
     required property ColorSchemeModel terminalPalettes
-    required property SessionModel sessionModel
+    required property TabModel sessionModel
     required property DesktopIntegration desktopIntegration
 
     objectName: "mainWindow"
 
     width: 1000
     height: 650
-    minimumWidth: 480
-    minimumHeight: 320
+    minimumWidth: Math.max(480, workspace.minimumWidth)
+    minimumHeight: Math.max(320, workspace.minimumHeight + terminalMessages.implicitHeight + (tabBarVisible ? terminalToolBar.implicitHeight : 0))
     visible: false
 
     // Keep the surface alpha-capable for runtime opacity changes.
@@ -92,6 +93,19 @@ Kirigami.ApplicationWindow {
                 Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: resetZoomAction }
             }
             Controls.Menu {
+                title: KI18n.i18nc("@title:menu", "Panes")
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.splitRight }
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.splitBelow }
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.splitAutomatically }
+                Controls.MenuSeparator {}
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.maximize }
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.equalize }
+                Controls.MenuSeparator {}
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.moveToTab }
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.detach }
+                Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: paneActions.close }
+            }
+            Controls.Menu {
                 title: KI18n.i18nc("@title:menu", "Window")
                 Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: nextTabAction }
                 Controls.MenuItem { Kirigami.MnemonicData.enabled: false; action: previousTabAction }
@@ -108,21 +122,22 @@ Kirigami.ApplicationWindow {
     // Zirq provides its own configurable Quit action.
     quitAction.enabled: false
 
-    title: root.currentSession ? (root.appSettings.windowTitleFromApplication ? root.currentSession.applicationTitle : root.currentSession.title) : ""
+    title: root.currentTab && root.currentSession ? (root.appSettings.windowTitleFromApplication ? root.currentSession.applicationTitle : root.currentTab.title) : ""
 
-    property WindowManager tabDragController: null
-    property bool findVisible: false
-    readonly property var terminal: terminalPane.terminal
+    required property WindowManager windowManager
+    readonly property bool findVisible: workspace.activeContent && workspace.activeContent.searchVisible
+    readonly property TerminalComponents.TerminalView terminal: workspace.terminal
 
     // Qt 6.11 Action shortcuts in unopened MenuItems can trigger through modal dialogs.
     // Remove when Qt blocks these shortcuts while a modal dialog is open.
-    readonly property bool terminalActionsEnabled: !root.desktopIntegration.windowBlocked && !closeDialog.visible && !pasteDialog.visible && !renameDialog.visible && !chooserDialog.visible && !saveDialog.visible && !settingsView.configViewItem
+    readonly property bool terminalActionsEnabled: root.terminal !== null && !root.desktopIntegration.windowBlocked && !closeDialog.visible && !pasteDialog.visible && !renameDialog.visible && !chooserDialog.visible && !saveDialog.visible && !settingsView.configViewItem
     readonly property bool historyScrollActionsEnabled: root.terminalActionsEnabled && root.currentSession && root.terminal.activeFocus && !root.currentSession.alternateScreen && !root.terminal.keyboardSelectionMode
     readonly property bool tabBarVisible: !root.appSettings.autoHideTabBar || root.sessionModel.count > 1
-    readonly property TerminalSession currentSession: root.sessionModel.currentSession
+    readonly property TerminalTab currentTab: root.sessionModel.currentTab
+    readonly property TerminalSession currentSession: currentTab ? currentTab.currentSession : null
 
     function launchPreset(name: string): void {
-        if (root.sessionModel.newSessionWithPreset(name)) {
+        if (root.sessionModel.newTabWithPreset(name)) {
             root.focusTerminal();
 
         } else {
@@ -167,9 +182,9 @@ Kirigami.ApplicationWindow {
         findBar.search(forward);
     }
 
-    function showRename(session: TerminalSession): void {
-        renameDialog.targetSession = session;
-        renameField.text = session ? session.customTitle : "";
+    function showRename(tab: TerminalTab): void {
+        renameDialog.targetTab = tab;
+        renameField.text = tab ? tab.customTitle : "";
         renameDialog.open();
     }
 
@@ -185,29 +200,35 @@ Kirigami.ApplicationWindow {
         if (chooserDialog.choosingLinks) {
             root.desktopIntegration.openUrl(entry.url);
         } else {
-            root.sessionModel.currentIndex = root.sessionModel.indexOf(entry.session);
+            root.sessionModel.currentIndex = root.sessionModel.indexOfTab(entry.tab);
         }
     }
 
     function initialWindowSize(): size {
         terminalToolBar.contentItem.ensurePolished();
-        const terminalSize = terminalPane.sizeForGrid(root.appSettings.windowColumns, root.appSettings.windowRows);
+        const terminalSize = workspace.activePane.sizeForGrid(root.appSettings.windowColumns, root.appSettings.windowRows);
         return Qt.size(terminalSize.width, terminalSize.height + (root.tabBarVisible ? terminalToolBar.implicitHeight : 0));
     }
 
     function focusTerminal(): void {
-        terminal.forceActiveFocus();
+        if (root.terminalActionsEnabled)
+            workspace.focusCurrentPane();
     }
 
     function showFind(): void {
-        findVisible = true;
-        findBar.focusSearch();
+        if (workspace.activeContent) {
+            workspace.activeContent.searchVisible = true;
+            findBar.focusSearch();
+        }
     }
 
     function hideFind(): void {
-        findVisible = false;
+        if (workspace.activeContent)
+            workspace.activeContent.searchVisible = false;
+
         findBar.cancelPendingSearch();
-        terminal.clearSearch();
+        if (terminal)
+            terminal.clearSearch();
         focusTerminal();
     }
 
@@ -233,7 +254,7 @@ Kirigami.ApplicationWindow {
             }
         }
 
-        function onCurrentIndexChanged(): void {
+        function onCurrentSessionChanged(): void {
             if (pasteDialog.visible && pasteDialog.targetSession !== root.sessionModel.currentSession) {
                 pasteDialog.reject();
             }
@@ -286,7 +307,7 @@ Kirigami.ApplicationWindow {
         enabled: root.terminalActionsEnabled
 
         onTriggered: {
-            root.sessionModel.newSession();
+            root.sessionModel.newTab();
             root.focusTerminal();
         }
     }
@@ -299,7 +320,18 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "close_tab"
         enabled: root.terminalActionsEnabled && root.sessionModel.count > 0
 
-        onTriggered: root.sessionModel.closeSession(root.sessionModel.currentIndex)
+        onTriggered: root.sessionModel.closeTab(root.sessionModel.currentIndex)
+    }
+
+    PaneActions {
+        id: paneActions
+
+        sessionModel: root.sessionModel
+        windowManager: root.windowManager
+        currentPane: workspace.activePane
+        enabled: root.terminalActionsEnabled
+
+        onFocusRequested: root.focusTerminal()
     }
 
     Kirigami.Action {
@@ -310,7 +342,7 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "rename_tab"
         enabled: root.terminalActionsEnabled && root.currentSession
 
-        onTriggered: root.showRename(root.currentSession)
+        onTriggered: root.showRename(root.sessionModel.currentTab)
     }
 
     Kirigami.Action {
@@ -371,7 +403,7 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "move_tab_left"
         enabled: root.terminalActionsEnabled && root.sessionModel.currentIndex > 0
 
-        onTriggered: root.sessionModel.moveSession(root.sessionModel.currentIndex, root.sessionModel.currentIndex - 1)
+        onTriggered: root.sessionModel.moveTab(root.sessionModel.currentIndex, root.sessionModel.currentIndex - 1)
     }
 
     Kirigami.Action {
@@ -382,7 +414,7 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "move_tab_right"
         enabled: root.terminalActionsEnabled && root.sessionModel.currentIndex < root.sessionModel.count - 1
 
-        onTriggered: root.sessionModel.moveSession(root.sessionModel.currentIndex, root.sessionModel.currentIndex + 1)
+        onTriggered: root.sessionModel.moveTab(root.sessionModel.currentIndex, root.sessionModel.currentIndex + 1)
     }
 
     Kirigami.Action {
@@ -393,7 +425,7 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "detach_tab"
         enabled: root.terminalActionsEnabled && root.sessionModel.count > 1
 
-        onTriggered: root.sessionModel.detachSession(root.sessionModel.currentIndex)
+        onTriggered: root.sessionModel.detachTab(root.sessionModel.currentIndex)
     }
 
     Kirigami.Action {
@@ -459,7 +491,7 @@ Kirigami.ApplicationWindow {
         AC.ActionCollection.action: "selection_mode"
         enabled: root.terminalActionsEnabled
         checkable: true
-        checked: root.terminal.keyboardSelectionMode
+        checked: root.terminal && root.terminal.keyboardSelectionMode
 
         onTriggered: {
             root.terminal.toggleSelectionMode();
@@ -876,6 +908,7 @@ Kirigami.ApplicationWindow {
                 }
 
                 Platform.MenuSeparator {}
+                NativeMenuItem { action: paneActions.close }
                 NativeMenuItem { action: closeTabAction }
                 NativeMenuItem { action: applicationQuitAction; role: Platform.MenuItem.QuitRole }
             }
@@ -907,6 +940,21 @@ Kirigami.ApplicationWindow {
             }
 
             Platform.Menu {
+                title: KI18n.i18nc("@title:menu", "Panes")
+
+                NativeMenuItem { action: paneActions.splitRight }
+                NativeMenuItem { action: paneActions.splitBelow }
+                NativeMenuItem { action: paneActions.splitAutomatically }
+                Platform.MenuSeparator {}
+                NativeMenuItem { action: paneActions.maximize }
+                NativeMenuItem { action: paneActions.equalize }
+                Platform.MenuSeparator {}
+                NativeMenuItem { action: paneActions.moveToTab }
+                NativeMenuItem { action: paneActions.detach }
+                NativeMenuItem { action: paneActions.close }
+            }
+
+            Platform.Menu {
                 title: KI18n.i18nc("@title:menu", "Settings")
 
                 NativeMenuItem { action: settingsAction; role: Platform.MenuItem.PreferencesRole }
@@ -926,9 +974,7 @@ Kirigami.ApplicationWindow {
         target: root.desktopIntegration
 
         function onWindowBlockedChanged(): void {
-            if (root.terminalActionsEnabled) {
-                root.focusTerminal();
-            }
+            root.focusTerminal();
         }
     }
 
@@ -1040,6 +1086,14 @@ Kirigami.ApplicationWindow {
         ]
     }
 
+    PaneDrag {
+        id: paneDrag
+
+        windowManager: root.windowManager
+        sessions: root.sessionModel
+        enabled: root.visible && root.terminalActionsEnabled
+    }
+
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.None
     pageStack.layers.Accessible.ignored: true
 
@@ -1052,19 +1106,19 @@ Kirigami.ApplicationWindow {
         // Append tab drops not handled by a child drop area.
         background: DropArea {
             objectName: "terminalWindowDropArea"
-            enabled: root.terminalActionsEnabled && root.tabDragController !== null
+            enabled: root.terminalActionsEnabled && root.windowManager !== null
             keys: ["application/x-kwi-terminal-tab"]
 
             onEntered: event => {
-                event.accepted = root.tabDragController !== null
-                    && root.tabDragController.acceptsTabDrag(event.getDataAsString("application/x-kwi-terminal-tab"))
-                    && root.sessionModel.indexOf(root.tabDragController.draggedSession) < 0;
+                event.accepted = root.windowManager !== null
+                    && root.windowManager.acceptsDrag(event.getDataAsString("application/x-kwi-terminal-tab"))
+                    && root.sessionModel.indexOfTab(root.windowManager.draggedTab) < 0;
             }
 
             onDropped: event => {
                 event.accepted = false;
 
-                if (root.tabDragController !== null && root.tabDragController.dropTab(event.getDataAsString("application/x-kwi-terminal-tab"), root.sessionModel, root.sessionModel.count))
+                if (root.windowManager !== null && root.windowManager.dropTab(event.getDataAsString("application/x-kwi-terminal-tab"), root.sessionModel, root.sessionModel.count))
                     event.accept(Qt.MoveAction);
             }
         }
@@ -1078,6 +1132,9 @@ Kirigami.ApplicationWindow {
                 id: terminalToolBar
 
                 objectName: "terminalToolBar"
+                // Keep the shared edge with the terminal on whole physical pixels.
+                height: Math.floor(implicitHeight * tabFrame.dpr) / tabFrame.dpr
+                clip: true
                 visible: root.tabBarVisible
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -1182,7 +1239,7 @@ Kirigami.ApplicationWindow {
                         Layout.fillHeight: true
                         enabled: root.terminalActionsEnabled
                         sessions: root.sessionModel
-                        dragController: root.tabDragController
+                        dragController: root.windowManager
                         position: root.appSettings.tabBarAtBottom ? Controls.TabBar.Footer : Controls.TabBar.Header
                         outerPadding: root.visibility === Window.FullScreen ? 0 : tabFrame.height
                         showStatusIcons: root.appSettings.showTabStatusIcons
@@ -1193,14 +1250,14 @@ Kirigami.ApplicationWindow {
                             root.focusTerminal();
                         }
 
-                        onContextRequested: session => {
-                            tabMenu.targetSession = session;
+                        onContextRequested: tab => {
+                            tabMenu.targetTab = tab;
                             tabMenu.popup();
                         }
 
                         onRenameRequested: index => {
                             root.sessionModel.currentIndex = index;
-                            root.showRename(root.currentSession);
+                            root.showRename(root.sessionModel.currentTab);
                         }
                     }
 
@@ -1242,6 +1299,8 @@ Kirigami.ApplicationWindow {
 
                             NewTabPresetMenu {}
 
+                            Controls.MenuSeparator {}
+
                             Controls.Menu {
                                 title: KI18n.i18nc("@title:menu", "Tabs")
 
@@ -1282,6 +1341,21 @@ Kirigami.ApplicationWindow {
                                 Controls.MenuItem {
                                     action: closeTabAction
                                 }
+                            }
+
+                            Controls.Menu {
+                                title: KI18n.i18nc("@title:menu", "Panes")
+
+                                Controls.MenuItem { action: paneActions.splitRight }
+                                Controls.MenuItem { action: paneActions.splitBelow }
+                                Controls.MenuItem { action: paneActions.splitAutomatically }
+                                Controls.MenuSeparator {}
+                                Controls.MenuItem { action: paneActions.maximize }
+                                Controls.MenuItem { action: paneActions.equalize }
+                                Controls.MenuSeparator {}
+                                Controls.MenuItem { action: paneActions.moveToTab }
+                                Controls.MenuItem { action: paneActions.detach }
+                                Controls.MenuItem { action: paneActions.close }
                             }
 
                             Controls.Menu {
@@ -1429,6 +1503,8 @@ Kirigami.ApplicationWindow {
             ColumnLayout {
                 id: terminalMessages
 
+                height: Math.floor(implicitHeight * tabFrame.dpr) / tabFrame.dpr
+                clip: true
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: root.tabBarVisible && !root.appSettings.tabBarAtBottom ? terminalToolBar.bottom : parent.top
@@ -1440,26 +1516,14 @@ Kirigami.ApplicationWindow {
                     visible: root.findVisible
                     Layout.fillWidth: true
                     terminal: root.terminal
+                    text: workspace.activeContent ? workspace.activeContent.searchText : ""
                     tabBarAtTop: root.tabBarVisible && !root.appSettings.tabBarAtBottom
 
+                    onQueryEdited: query => {
+                        if (workspace.activeContent)
+                            workspace.activeContent.searchText = query;
+                    }
                     onCloseRequested: root.hideFind()
-                }
-
-                Kirigami.InlineMessage {
-                    objectName: "sessionErrorMessage"
-                    Layout.fillWidth: true
-                    position: Kirigami.InlineMessage.Position.Header
-                    visible: text.length > 0
-                    type: Kirigami.MessageType.Error
-                    text: TextFormatting.plainTextToHtml(root.sessionModel.currentSession ? root.sessionModel.currentSession.errorString : "")
-                }
-
-                Kirigami.InlineMessage {
-                    Layout.fillWidth: true
-                    position: Kirigami.InlineMessage.Position.Header
-                    visible: root.currentSession && root.currentSession.finished && !root.currentSession.errorString
-                    type: root.currentSession && root.currentSession.exitCode !== 0 ? Kirigami.MessageType.Warning : Kirigami.MessageType.Information
-                    text: root.currentSession && root.currentSession.exitCode !== 0 ? KI18n.i18nc("@info", "Process exited with status %1.", root.currentSession.exitCode) : KI18n.i18nc("@info", "Process finished.")
                 }
 
                 Kirigami.InlineMessage {
@@ -1479,29 +1543,54 @@ Kirigami.ApplicationWindow {
                 }
             }
 
-            TerminalPane {
-                id: terminalPane
+            TerminalWorkspace {
+                id: workspace
 
+                focus: true
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: terminalMessages.bottom
                 anchors.bottom: root.tabBarVisible && root.appSettings.tabBarAtBottom ? terminalToolBar.top : parent.bottom
-                applicationSession: root.sessionModel.currentSession
+                tab: root.currentTab
+                windowManager: root.windowManager
+                sessions: root.sessionModel
+                dropEnabled: root.terminalActionsEnabled
 
+                onDragPaneRequested: (session, header, hotSpot) => paneDrag.start(session, header as PaneHeader, hotSpot)
+
+                onClosePaneRequested: session => root.sessionModel.closePane(session)
+                onPaneMenuRequested: position => paneMenu.popup(position.x, position.y)
                 onMultilinePasteRequested: (origin, text) => {
                     pasteDialog.targetSession = origin;
                     pasteDialog.pasteContent = text;
                     pasteDialog.open();
                 }
 
-                onContextMenuRequested: position => {
-                    terminalMenu.linkUrl = terminal.hoveredLink;
-                    webShortcuts.refresh(terminal.selectedText);
-                    terminalMenu.popup(terminal, position.x, position.y);
+                onContextMenuRequested: (view, position) => {
+                    terminalMenu.linkUrl = view.hoveredLink;
+                    webShortcuts.refresh(view.selectedText);
+                    terminalMenu.popup(view, position.x, position.y);
                 }
 
                 onLinkActivated: url => root.desktopIntegration.openUrl(url)
-                Component.onCompleted: Qt.callLater(root.focusTerminal)
+                onTerminalChanged: {
+                    if (!root.findVisible)
+                        root.focusTerminal();
+                }
+
+                Controls.Menu {
+                    id: paneMenu
+
+                    objectName: "paneMenu"
+                    onClosed: root.focusTerminal()
+
+                    Controls.MenuItem { action: paneActions.splitRight }
+                    Controls.MenuItem { action: paneActions.splitBelow }
+                    Controls.MenuItem { action: paneActions.splitAutomatically }
+                    Controls.MenuSeparator {}
+                    Controls.MenuItem { action: paneActions.moveToTab }
+                    Controls.MenuItem { action: paneActions.detach }
+                }
 
                 Controls.Menu {
                     id: terminalMenu
@@ -1600,7 +1689,7 @@ Kirigami.ApplicationWindow {
         objectName: "closeConfirmation"
 
         property double requestId: 0
-        property int scope: SessionModel.Session
+        property int scope: TabModel.Session
         property string sessionTitle
         property bool doNotAskAgain: false
 
@@ -1610,7 +1699,7 @@ Kirigami.ApplicationWindow {
         maximumWidth: Math.min(preferredWidth, absoluteMaximumWidth)
         closePolicy: Controls.Popup.CloseOnEscape
         dialogType: Kirigami.PromptDialog.Warning
-        title: scope === SessionModel.Application ? KI18n.i18nc("@title:window", "Quit %1?", Qt.application.displayName) : scope === SessionModel.Window ? KI18n.i18nc("@title:window", "Close All Terminals?") : KI18n.i18nc("@title:window", "Close Terminal?")
+        title: scope === TabModel.Application ? KI18n.i18nc("@title:window", "Quit %1?", Qt.application.displayName) : scope === TabModel.Window ? KI18n.i18nc("@title:window", "Close All Terminals?") : scope === TabModel.Tab ? KI18n.i18nc("@title:window", "Close Tab?") : KI18n.i18nc("@title:window", "Close Terminal?")
         footer: PromptDialogFooter {
             id: closeDialogFooter
 
@@ -1618,7 +1707,7 @@ Kirigami.ApplicationWindow {
             onRejected: closeDialog.reject()
 
             action: Kirigami.Action {
-                text: closeDialog.scope === SessionModel.Application ? KI18n.i18nc("@action:button", "Quit %1", Qt.application.displayName) : closeDialog.scope === SessionModel.Window ? KI18n.i18nc("@action:button", "Close All Terminals") : KI18n.i18nc("@action:button", "Close Terminal")
+                text: closeDialog.scope === TabModel.Application ? KI18n.i18nc("@action:button", "Quit %1", Qt.application.displayName) : closeDialog.scope === TabModel.Window ? KI18n.i18nc("@action:button", "Close All Terminals") : closeDialog.scope === TabModel.Tab ? KI18n.i18nc("@action:button", "Close Tab") : KI18n.i18nc("@action:button", "Close Terminal")
                 icon.name: "window-close"
 
                 onTriggered: closeDialog.accept()
@@ -1639,7 +1728,7 @@ Kirigami.ApplicationWindow {
 
             objectName: "closeConfirmationMessage"
             Layout.fillWidth: true
-            text: closeDialog.scope === SessionModel.Application ? KI18n.i18nc("@info", "Quitting will stop commands in all windows.") : closeDialog.scope === SessionModel.Window ? KI18n.i18nc("@info", "Closing this window will stop its running commands.") : KI18n.i18nc("@info", "Closing “%1” will stop its running command.", closeTitleMetrics.elidedText)
+            text: closeDialog.scope === TabModel.Application ? KI18n.i18nc("@info", "Quitting will stop commands in all windows.") : closeDialog.scope === TabModel.Window ? KI18n.i18nc("@info", "Closing this window will stop its running commands.") : closeDialog.scope === TabModel.Tab ? KI18n.i18nc("@info", "Closing “%1” will stop its running commands.", closeTitleMetrics.elidedText) : KI18n.i18nc("@info", "Closing “%1” will stop its running command.", closeTitleMetrics.elidedText)
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
 
@@ -1655,11 +1744,11 @@ Kirigami.ApplicationWindow {
 
         onAboutToShow: doNotAskAgain = false
         onOpened: closeDialogFooter.focusCancel()
+        onClosed: root.focusTerminal()
         onAccepted: {
             const acceptedRequest = requestId;
             requestId = 0;
             root.sessionModel.confirmClose(acceptedRequest, doNotAskAgain);
-            root.focusTerminal();
         }
 
         onRejected: {
@@ -1669,8 +1758,6 @@ Kirigami.ApplicationWindow {
             if (rejectedRequest) {
                 root.sessionModel.cancelClose(rejectedRequest);
             }
-
-            root.focusTerminal();
         }
     }
 
@@ -1684,8 +1771,11 @@ Kirigami.ApplicationWindow {
         property bool doNotAskAgain: false
 
         parent: Controls.Overlay.overlay
-        anchors.centerIn: parent
+        // Relies on Kirigami.Dialog's own x/y bindings for centering: they round to a whole
+        // pixel, unlike anchors.centerIn, which must not be added here. A half-pixel position
+        // made the preview's 1px native-style border vanish on one edge.
         preferredWidth: Kirigami.Units.gridUnit * 34
+        contentBottomPadding: Kirigami.Units.smallSpacing
         closePolicy: Controls.Popup.CloseOnEscape
         dialogType: Kirigami.PromptDialog.Warning
         title: KI18n.i18nc("@title:window", "Paste Multiple Lines?")
@@ -1729,7 +1819,7 @@ Kirigami.ApplicationWindow {
 
                 Controls.TextArea {
                     objectName: "pastePreview"
-                    text: pasteDialog.pasteContent.slice(0, 2000)
+                    text: TextFormatting.escapeBidiControls(pasteDialog.pasteContent.slice(0, 2000))
                     textFormat: TextEdit.PlainText
                     readOnly: true
                     font.family: root.appSettings.fontFamily
@@ -1748,8 +1838,9 @@ Kirigami.ApplicationWindow {
 
         onAboutToShow: doNotAskAgain = false
         onOpened: pasteDialogFooter.focusCancel()
+        onClosed: root.focusTerminal()
         onAccepted: {
-            if (targetSession && targetSession === root.terminal.session) {
+            if (targetSession && root.terminal && targetSession === root.terminal.session) {
                 if (doNotAskAgain) {
                     root.appSettings.confirmMultilinePaste = false;
                     root.appSettings.save();
@@ -1760,13 +1851,11 @@ Kirigami.ApplicationWindow {
 
             pasteContent = "";
             targetSession = null;
-            root.focusTerminal();
         }
 
         onRejected: {
             pasteContent = "";
             targetSession = null;
-            root.focusTerminal();
         }
     }
 
@@ -1774,10 +1863,10 @@ Kirigami.ApplicationWindow {
         id: tabMenu
 
         objectName: "tabContextMenu"
-        property TerminalSession targetSession: null
+        property TerminalTab targetTab: null
 
         function targetIndex(): int {
-            return root.sessionModel.indexOf(targetSession);
+            return root.sessionModel.indexOfTab(targetTab);
         }
 
         onAboutToShow: {
@@ -1790,9 +1879,9 @@ Kirigami.ApplicationWindow {
             objectName: "tabContextRename"
             text: renameTabAction.text
             icon.name: renameTabAction.icon.name
-            enabled: tabMenu.targetSession !== null
+            enabled: tabMenu.targetTab !== null
 
-            onTriggered: root.showRename(tabMenu.targetSession)
+            onTriggered: root.showRename(tabMenu.targetTab)
         }
 
         Controls.MenuItem {
@@ -1802,7 +1891,7 @@ Kirigami.ApplicationWindow {
             text: moveTabLeftAction.text
             icon.name: moveTabLeftAction.icon.name
 
-            onTriggered: root.sessionModel.moveSession(tabMenu.targetIndex(), tabMenu.targetIndex() - 1)
+            onTriggered: root.sessionModel.moveTab(tabMenu.targetIndex(), tabMenu.targetIndex() - 1)
         }
 
         Controls.MenuItem {
@@ -1812,16 +1901,16 @@ Kirigami.ApplicationWindow {
             text: moveTabRightAction.text
             icon.name: moveTabRightAction.icon.name
 
-            onTriggered: root.sessionModel.moveSession(tabMenu.targetIndex(), tabMenu.targetIndex() + 1)
+            onTriggered: root.sessionModel.moveTab(tabMenu.targetIndex(), tabMenu.targetIndex() + 1)
         }
 
         Controls.MenuItem {
             objectName: "tabContextDetach"
             text: detachTabAction.text
             icon.name: detachTabAction.icon.name
-            enabled: tabMenu.targetSession !== null && root.sessionModel.count > 1
+            enabled: tabMenu.targetTab !== null && root.sessionModel.count > 1
 
-            onTriggered: root.sessionModel.detachSession(tabMenu.targetIndex())
+            onTriggered: root.sessionModel.detachTab(tabMenu.targetIndex())
         }
 
         Controls.MenuSeparator {}
@@ -1830,9 +1919,9 @@ Kirigami.ApplicationWindow {
             objectName: "tabContextClose"
             text: closeTabAction.text
             icon.name: closeTabAction.icon.name
-            enabled: tabMenu.targetSession !== null
+            enabled: tabMenu.targetTab !== null
 
-            onTriggered: root.sessionModel.closeSession(tabMenu.targetIndex())
+            onTriggered: root.sessionModel.closeTab(tabMenu.targetIndex())
         }
     }
 
@@ -1841,7 +1930,7 @@ Kirigami.ApplicationWindow {
 
         objectName: "renameDialog"
 
-        property TerminalSession targetSession: null
+        property TerminalTab targetTab: null
 
         parent: Controls.Overlay.overlay
         anchors.centerIn: parent
@@ -1887,12 +1976,12 @@ Kirigami.ApplicationWindow {
         }
 
         onAccepted: {
-            if (root.sessionModel.indexOf(targetSession) >= 0)
-                targetSession.customTitle = renameField.text;
+            if (root.sessionModel.indexOfTab(targetTab) >= 0)
+                targetTab.customTitle = renameField.text;
         }
 
         onClosed: {
-            targetSession = null;
+            targetTab = null;
             root.focusTerminal();
         }
     }
