@@ -112,8 +112,11 @@ def main():
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", old])
     seed_profile(output, home, args.probe)
     before_launch = launch(old, output, home, "before")
-    if before_launch["terminal"] != old_executable or before_launch["version"] != info["CFBundleShortVersionString"]:
-        raise RuntimeError("The previous bundle reported a different terminal name or version")
+    if before_launch["terminal"] != old_executable:
+        raise RuntimeError("The previous bundle reported a different terminal name")
+    # Published Kwi builds predate TERM_PROGRAM_VERSION.
+    if args.previous_app == "Zirq" and before_launch["version"] != info["CFBundleShortVersionString"]:
+        raise RuntimeError("The previous Zirq bundle reported a different version")
     before = profile_files(home)
     # Substitute only the download transport; installer validation, extraction,
     # process checks, replacement, and macOS signature checks remain real.
