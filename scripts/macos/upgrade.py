@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Mohamed Elashri <kwi@elashri.com>
 # SPDX-License-Identifier: CC0-1.0
-"""Verify a published Kwi → Zirq upgrade with real bundles and an isolated profile."""
+"""Verify an upgrade from a published Kwi or Zirq bundle in an isolated profile."""
 import argparse
 import hashlib
 import json
@@ -55,7 +55,7 @@ def seed_profile(output, home, probe):
     (preferences / "State").mkdir(parents=True)
     (preferences / "kwiterminalrc").write_text(
         "[Appearance]\nUseSystemFont=false\nFontFamily=Menlo\nFontPointSize=11\nBackgroundOpacity=0.83\n"
-        "ColorScheme=user:migration.colorscheme\n[Terminal]\nScrollbackLines=321\nBidirectionalText=false\n"
+        "ColorScheme=user:migration.colorscheme\nTabBarAtBottom=true\n[Terminal]\nScrollbackLines=321\nBidirectionalText=false\n"
         "[Behavior]\nOptionAsAlt=true\n[Presets]\nDefaultPreset=system-shell\n")
     (preferences / "kwirc").write_text("[Shortcuts][org.kde.kwi.tabs][new_tab]\nShortcut=Ctrl+Shift+Y\n")
     (preferences / "State/kwistaterc").write_text("[MainWindow]\n1440x900 screen: Width=741\n1440x900 screen: Height=510\n")
@@ -84,7 +84,8 @@ def seed_profile(output, home, probe):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--previous", type=Path, required=True, help="Published Kwi-arm64.zip and SHA256SUMS directory")
+    parser.add_argument("--previous", type=Path, required=True, help="Published macOS archive and SHA256SUMS directory")
+    parser.add_argument("--previous-app", choices=("Kwi", "Zirq"), default="Kwi")
     parser.add_argument("--assets", type=Path, required=True, help="Verified Zirq release asset directory")
     parser.add_argument("--probe", type=Path, required=True, help="Native test-macos-compatibility executable")
     parser.add_argument("--output", type=Path, required=True)
@@ -93,24 +94,29 @@ def main():
     ensure_kwi_not_running()
     assets, previous, output = args.assets.resolve(), args.previous.resolve(), args.output.resolve()
     commit = verify_assets(assets)
+    archive = previous / f"{args.previous_app}-arm64.zip"
+    old_id, old_executable = ("org.kde.kwi", "kwi") if args.previous_app == "Kwi" else ("com.elashri.zirq", "zirq")
     # Both archives are verified before any app is launched or replaced.
     expected = [line.split()[0] for line in (previous / "SHA256SUMS").read_text().splitlines()
-                if line.split()[1:] == ["Kwi-arm64.zip"]]
-    if expected != [hashlib.sha256((previous / "Kwi-arm64.zip").read_bytes()).hexdigest()]:
-        raise RuntimeError("Published Kwi archive checksum mismatch")
+                if line.split()[1:] == [archive.name]]
+    if expected != [hashlib.sha256(archive.read_bytes()).hexdigest()]:
+        raise RuntimeError(f"Published {args.previous_app} archive checksum mismatch")
     output.mkdir(parents=True, exist_ok=False)
     apps, home = output / "Applications with spaces", output / "home"
     apps.mkdir()
-    run(["/usr/bin/ditto", "-x", "-k", previous / "Kwi-arm64.zip", apps])
-    old = apps / "Kwi.app"
+    run(["/usr/bin/ditto", "-x", "-k", archive, apps])
+    old = apps / f"{args.previous_app}.app"
     info = plistlib.loads((old / "Contents/Info.plist").read_bytes())
-    if (info["CFBundleIdentifier"], info["CFBundleExecutable"]) != ("org.kde.kwi", "kwi"):
-        raise RuntimeError("Expected the published Kwi predecessor")
+    if (info["CFBundleIdentifier"], info["CFBundleExecutable"]) != (old_id, old_executable):
+        raise RuntimeError(f"Expected a published {args.previous_app} bundle")
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", old])
     seed_profile(output, home, args.probe)
-    before_launch = launch(old, output, home, "kwi-before")
-    if before_launch["terminal"] != "kwi":
-        raise RuntimeError("The old bundle did not identify as Kwi")
+    before_launch = launch(old, output, home, "before")
+    if before_launch["terminal"] != old_executable:
+        raise RuntimeError("The previous bundle reported a different terminal name")
+    # Published Kwi builds predate TERM_PROGRAM_VERSION.
+    if args.previous_app == "Zirq" and before_launch["version"] != info["CFBundleShortVersionString"]:
+        raise RuntimeError("The previous Zirq bundle reported a different version")
     before = profile_files(home)
     # Substitute only the download transport; installer validation, extraction,
     # process checks, replacement, and macOS signature checks remain real.
@@ -133,8 +139,8 @@ def main():
     result = run(["/bin/bash", ROOT / "install.sh", "--app-dir", apps], env=env, capture_output=True, text=True)
     (output / "installer.log").write_text(result.stdout + result.stderr)
     new = apps / "Zirq.app"
-    if old.exists() or not new.is_dir() or profile_files(home) != before:
-        raise RuntimeError("Upgrade failed to replace Kwi or modified the legacy profile")
+    if (old != new and old.exists()) or not new.is_dir() or profile_files(home) != before:
+        raise RuntimeError("Upgrade failed to replace the previous app or modified the profile")
     after_launch = launch(new, output, home, "zirq-after")
     if after_launch["terminal"] != "zirq" or after_launch["version"] != args.tag.removeprefix("v"):
         raise RuntimeError("The upgraded bundle did not identify as Zirq")
@@ -142,7 +148,7 @@ def main():
     run([args.probe.resolve(), "--profile-state", output / "profile.json"], env=probe_env, capture_output=True, text=True)
     profile = json.loads((output / "profile.json").read_text())
     expected = {"font": "Menlo", "opacity": .83, "history": 321, "option_as_alt": True,
-                "scheme": "user:migration.colorscheme", "preset": "Migration العربية"}
+                "scheme": "user:migration.colorscheme", "preset": "Migration العربية", "tab_bar_at_bottom": True}
     if any(profile.get(k) != value for k, value in expected.items()):
         raise RuntimeError("A legacy setting did not carry over: " + json.dumps(profile))
     migration = profile["migration"]
@@ -152,9 +158,9 @@ def main():
     if migration["window_state"].get("1440x900 screen: Width") != "741":
         raise RuntimeError("Legacy window state was lost")
     report = {"passed": True, "source_commit": commit, "previous_version": info["CFBundleShortVersionString"],
-              "target_tag": args.tag, "old_name_removed": True, "profile_unchanged_by_installer": True,
+              "target_tag": args.tag, "old_name_removed": old != new, "profile_unchanged_by_installer": True,
               "profile_files": before, "profile": profile, "before": before_launch, "after": after_launch,
-              "scope": "Real published Kwi bundle, real release ZIP and installer; isolated HOME and Applications. Only curl transport is substituted."}
+              "scope": "Real published app, release ZIP and installer with isolated HOME and Applications. Only curl transport is substituted."}
     (output / "summary.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))
 

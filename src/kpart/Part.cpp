@@ -6,13 +6,14 @@
 #include "DesktopIntegration.h"
 #include "PresetProperties.h"
 #include "Session.h"
-#include "SessionModel.h"
+#include "TabModel.h"
 #include "TerminalSession.h"
 #include "TerminalView.h"
 #include "settings/TerminalPresets.h"
 #include "settings/TerminalSettings.h"
 #include "ui/SettingsDialog.h"
 #include "ui/TerminalWidget.h"
+#include "ui/TextFormatting.h"
 #include "ui/WebShortcuts_p.h"
 
 #include <KActionCollection>
@@ -50,6 +51,7 @@
 #include <QWidget>
 #include <QtGlobal>
 #include <algorithm>
+#include <optional>
 #include <unistd.h>
 #include <utility>
 
@@ -134,7 +136,7 @@ Part::Part(QWidget *, QObject *parent, const KPluginMetaData &metadata, const QV
     : KParts::ReadOnlyPart{parent, metadata}
     , m_settings{new TerminalSettings(this)}
     , m_presets{new TerminalPresets(m_settings, this)}
-    , m_sessions{new SessionModel(m_settings, m_presets, this)}
+    , m_sessions{new TabModel(m_settings, m_presets, this)}
     , m_desktop{new DesktopIntegration(m_sessions, DesktopIntegration::Mode::Embedded, this)}
     , m_tabs{new QTabWidget}
     , m_terminalClient{std::make_unique<TerminalActionsClient>()}
@@ -173,10 +175,10 @@ Part::Part(QWidget *, QObject *parent, const KPluginMetaData &metadata, const QV
     });
 
     connect(m_tabs, &QTabWidget::tabCloseRequested, m_sessions, [this](int index) {
-        m_sessions->closeSession(index);
+        m_sessions->closeTab(index);
     });
 
-    connect(m_tabs->tabBar(), &QTabBar::tabMoved, m_sessions, &SessionModel::moveSession);
+    connect(m_tabs->tabBar(), &QTabBar::tabMoved, m_sessions, &TabModel::moveTab);
     m_tabs->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
 
     connect(m_tabs->tabBar(), &QWidget::customContextMenuRequested, this, [this](QPoint position) {
@@ -189,12 +191,12 @@ Part::Part(QWidget *, QObject *parent, const KPluginMetaData &metadata, const QV
         tabContextMenu(m_tabs->tabBar()->mapToGlobal(position), m_pages.key(static_cast<Page *>(m_tabs->widget(index))));
     });
 
-    connect(m_sessions, &SessionModel::sessionAdded, this, &Part::addSessionWidget);
-    connect(m_sessions, &SessionModel::sessionRemoved, this, &Part::removeSessionWidget);
-    connect(m_sessions, &SessionModel::currentIndexChanged, this, &Part::activateSession);
-    connect(m_sessions, &SessionModel::allClosed, this, &QObject::deleteLater);
-    connect(m_sessions, &SessionModel::closeConfirmationRequested, this, [this](quint64 requestId, SessionModel::CloseScope scope, const QString &title) {
-        if (scope == SessionModel::CloseScope::Session) {
+    connect(m_sessions, &TabModel::sessionAdded, this, &Part::addSessionWidget);
+    connect(m_sessions, &TabModel::sessionRemoved, this, &Part::removeSessionWidget);
+    connect(m_sessions, &TabModel::currentIndexChanged, this, &Part::activateSession);
+    connect(m_sessions, &TabModel::allClosed, this, &QObject::deleteLater);
+    connect(m_sessions, &TabModel::closeConfirmationRequested, this, [this](quint64 requestId, TabModel::CloseScope scope, const QString &title) {
+        if (scope == TabModel::CloseScope::Tab || scope == TabModel::CloseScope::Session) {
             showCloseConfirmation(requestId, title);
         }
     });
@@ -334,7 +336,7 @@ void Part::addSessionWidget(TerminalSession *session)
 
         connect(this, &QObject::destroyed, dialog, &QObject::deleteLater);
         dialog->setTextFormat(Qt::PlainText);
-        dialog->setDetailedText(text.left(2000));
+        dialog->setDetailedText(TextFormatting::escapeBidiControls(text.left(2000)));
         dialog->setDefaultButton(QMessageBox::Cancel);
         dialog->button(QMessageBox::Ok)->setText(i18nd("kwi", "Paste"));
         auto *doNotAskAgain = new QCheckBox(i18ndc("kwi", "@option:check", "Do not ask again"), dialog);
@@ -526,7 +528,8 @@ void Part::startShell(TerminalSession *session, const QString &directory)
         request.directory = directory;
     }
 
-    const auto launch = resolveLaunch(session->launchSettings(), request);
+    auto launch = resolveLaunch(session->launchSettings(), request);
+    launch.environmentChanges.insert(QStringLiteral("KWI_SESSION_ID"), std::nullopt);
     const auto pty = m_pendingPtys.take(session);
     page->terminal->setHostError({});
     session->start(launch, pty.fileDescriptor());
@@ -549,7 +552,8 @@ void Part::startProgram(const QString &program, const QStringList &arguments)
     // Konsole's published callers supply argv[0], unlike QProcess.
     auto request = m_launchRequests.value(session);
     request.command = QStringList{program} + (arguments.isEmpty() ? QStringList{} : arguments.mid(1));
-    const auto launch = resolveLaunch(session->launchSettings(), request);
+    auto launch = resolveLaunch(session->launchSettings(), request);
+    launch.environmentChanges.insert(QStringLiteral("KWI_SESSION_ID"), std::nullopt);
     const auto pty = m_pendingPtys.take(session);
     activeWidget()->setHostError({});
     session->start(launch, pty.fileDescriptor());
@@ -908,7 +912,7 @@ void Part::setupActions()
     KActionCollection::setDefaultShortcuts(previousTab, {QKeySequence(Qt::SHIFT | Qt::Key_Left), QKeySequence(Qt::CTRL | Qt::Key_PageUp)});
 
     add("close-session", i18nd("kwi", "Close Tab"), "tab-close", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_W), [this] {
-        m_sessions->closeSession(m_sessions->currentIndex());
+        m_sessions->closeTab(m_sessions->currentIndex());
     });
 
     add("options_configure", i18nd("kwi", "Configure Zirq…"), "configure", QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Comma), [this] {
@@ -1030,7 +1034,7 @@ void Part::tabContextMenu(QPoint position, TerminalSession *target)
     menu->addSeparator();
     const auto *close = collection->action(QStringLiteral("close-session"));
     menu->addAction(close->icon(), close->text(), this, [this, session] {
-        m_sessions->closeSession(m_sessions->indexOf(session));
+        m_sessions->closeTab(m_sessions->indexOf(session));
     });
     menu->popup(position);
 }
@@ -1127,7 +1131,7 @@ void Part::showCloseConfirmation(quint64 requestId, const QString &title)
     auto *doNotAskAgain = new QCheckBox(i18ndc("kwi", "@option:check", "Do not ask again"), dialog);
     doNotAskAgain->setEnabled(!m_settings->isConfirmCloseRunningImmutable());
     dialog->setCheckBox(doNotAskAgain);
-    const auto cancelled = connect(m_sessions, &SessionModel::closeConfirmationCancelled, dialog, [dialog, requestId](quint64 cancelledId) {
+    const auto cancelled = connect(m_sessions, &TabModel::closeConfirmationCancelled, dialog, [dialog, requestId](quint64 cancelledId) {
         if (requestId == cancelledId) {
             dialog->reject();
         }

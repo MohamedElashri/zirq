@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kwi\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-23 01:09+0000\n"
-"PO-Revision-Date: 2026-11-19 23:14+0900\n"
+"POT-Creation-Date: 2026-12-11 01:11+0000\n"
+"PO-Revision-Date: 2026-12-09 00:41+0900\n"
 "Last-Translator: Kisaragi Hiu <mail@kisaragi-hiu.com>\n"
 "Language-Team: Traditional Chinese <zh-l10n@lists.slat.org>\n"
 "Language: zh_TW\n"
@@ -20,22 +20,22 @@ msgstr ""
 #: schemas.cpp:1
 #, kde-format
 msgid "Black on Light Yellow"
-msgstr ""
+msgstr "淺黃底黑字"
 
 #: schemas.cpp:2
 #, kde-format
 msgid "Black on Random Light"
-msgstr ""
+msgstr "淺色底黑字"
 
 #: schemas.cpp:3
 #, kde-format
 msgid "Black on White"
-msgstr ""
+msgstr "白底黑字"
 
 #: schemas.cpp:4
 #, kde-format
 msgid "Blue on Black"
-msgstr ""
+msgstr "黑底藍字"
 
 #: schemas.cpp:5
 #, kde-format
@@ -45,42 +45,42 @@ msgstr "Breeze"
 #: schemas.cpp:6
 #, kde-format
 msgid "Campbell"
-msgstr ""
+msgstr "Campbell"
 
 #: schemas.cpp:7
 #, kde-format
 msgid "Dark Pastels"
-msgstr ""
+msgstr "深粉色"
 
 #: schemas.cpp:8
 #, kde-format
 msgid "Green on Black"
-msgstr ""
+msgstr "黑底綠字"
 
 #: schemas.cpp:9
 #, kde-format
 msgid "Linux Colors"
-msgstr ""
+msgstr "Linux 顏色"
 
 #: schemas.cpp:10
 #, kde-format
 msgid "Red on Black"
-msgstr ""
+msgstr "黑底紅字"
 
 #: schemas.cpp:11
 #, kde-format
 msgid "Solarized"
-msgstr ""
+msgstr "Solarized"
 
 #: schemas.cpp:12
 #, kde-format
 msgid "Solarized Light"
-msgstr ""
+msgstr "Solarized Light"
 
 #: schemas.cpp:13
 #, kde-format
 msgid "White on Black"
-msgstr ""
+msgstr "黑底白字"
 
 #: src/declarative/ActionDefinitions.qml:10
 #, kde-format
@@ -110,13 +110,13 @@ msgstr "視窗與分頁"
 #, kde-format
 msgctxt "@action"
 msgid "New Window"
-msgstr "新視窗"
+msgstr "建立視窗"
 
 #: src/declarative/ActionDefinitions.qml:22
 #, kde-format
 msgctxt "@action"
 msgid "Hide Tab Bar for Single Tabs"
-msgstr ""
+msgstr "只有一個分頁時隱藏分頁列"
 
 #: src/declarative/ActionDefinitions.qml:23
 #, kde-format
@@ -128,7 +128,7 @@ msgstr "全螢幕"
 #, kde-format
 msgctxt "@action"
 msgid "New Tab"
-msgstr ""
+msgstr "新增分頁"
 
 #: src/declarative/ActionDefinitions.qml:25
 #, kde-format
@@ -146,37 +146,37 @@ msgstr "重新命名分頁…"
 #, kde-format
 msgctxt "@action"
 msgid "Next Tab"
-msgstr ""
+msgstr "下一個分頁"
 
 #: src/declarative/ActionDefinitions.qml:28
 #, kde-format
 msgctxt "@action"
 msgid "Previous Tab"
-msgstr ""
+msgstr "上一個分頁"
 
 #: src/declarative/ActionDefinitions.qml:29
 #, kde-format
 msgctxt "@action"
 msgid "Last Used Tabs"
-msgstr ""
+msgstr "上次使用分頁"
 
 #: src/declarative/ActionDefinitions.qml:30
 #, kde-format
 msgctxt "@action"
 msgid "Last Used Tabs (Reverse)"
-msgstr ""
+msgstr "上次使用分頁 (倒序)"
 
-#: src/declarative/ActionDefinitions.qml:31 src/kpart/Part.cpp:1020
+#: src/declarative/ActionDefinitions.qml:31 src/kpart/Part.cpp:1024
 #, kde-format
 msgctxt "@action"
 msgid "Move Tab Left"
-msgstr ""
+msgstr "將分頁左移"
 
-#: src/declarative/ActionDefinitions.qml:32 src/kpart/Part.cpp:1025
+#: src/declarative/ActionDefinitions.qml:32 src/kpart/Part.cpp:1029
 #, kde-format
 msgctxt "@action"
 msgid "Move Tab Right"
-msgstr ""
+msgstr "將分頁右移"
 
 #: src/declarative/ActionDefinitions.qml:33
 #, kde-format
@@ -202,145 +202,275 @@ msgstr "搜尋分頁…"
 #, kde-format
 msgctxt "@action"
 msgid "Switch to Tab %1"
-msgstr ""
+msgstr "切換到分頁 %1"
 
 #: src/declarative/ActionDefinitions.qml:48
+#: src/declarative/settings/AppearanceSettings.qml:392
 #, kde-format
 msgctxt "@title:group"
-msgid "Terminal"
+msgid "Panes"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:50
-#, kde-format
+#, fuzzy, kde-format
+#| msgid "Solarized Light"
 msgctxt "@action"
-msgid "Copy"
-msgstr "複製"
+msgid "Split Right"
+msgstr "Solarized Light"
 
 #: src/declarative/ActionDefinitions.qml:51
 #, kde-format
 msgctxt "@action"
-msgid "Paste"
+msgid "Split Below"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:52
 #, kde-format
 msgctxt "@action"
-msgid "Paste Selection"
+msgid "Split Automatically"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:53
-#, kde-format
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Close Tab"
 msgctxt "@action"
-msgid "Select All"
-msgstr "全部選取"
+msgid "Close Pane"
+msgstr "關閉分頁"
 
 #: src/declarative/ActionDefinitions.qml:54
 #, kde-format
 msgctxt "@action"
-msgid "Keyboard Selection Mode"
+msgid "Maximize Pane"
 msgstr ""
 
-#: src/declarative/ActionDefinitions.qml:55 src/kpart/Part.cpp:831
+#: src/declarative/ActionDefinitions.qml:55
 #, kde-format
 msgctxt "@action"
-msgid "Save Output As…"
+msgid "Equalize Panes"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:56
-#, kde-format
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Detach Tab"
 msgctxt "@action"
-msgid "Clear Scrollback"
-msgstr "清除回捲歷史"
+msgid "Detach Pane"
+msgstr "分離分頁"
 
-#: src/declarative/ActionDefinitions.qml:57 src/kpart/Part.cpp:840
+#: src/declarative/ActionDefinitions.qml:57
 #, kde-format
 msgctxt "@action"
-msgid "Reset Terminal"
+msgid "Move Pane to New Tab"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:58
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Next Tab"
+msgctxt "@action"
+msgid "Next Pane"
+msgstr "下一個分頁"
+
+#: src/declarative/ActionDefinitions.qml:59
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Previous Tab"
+msgctxt "@action"
+msgid "Previous Pane"
+msgstr "上一個分頁"
+
+#: src/declarative/ActionDefinitions.qml:60
 #, kde-format
 msgctxt "@action"
-msgid "Find…"
+msgid "Focus Pane Left"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:61
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Right"
+msgctxt "@action"
+msgid "Focus Pane Right"
+msgstr "將分頁右移"
+
+#: src/declarative/ActionDefinitions.qml:62
+#, kde-format
+msgctxt "@action"
+msgid "Focus Pane Up"
 msgstr ""
 
 #: src/declarative/ActionDefinitions.qml:63
 #, kde-format
 msgctxt "@action"
-msgid "Reset Zoom"
+msgid "Focus Pane Down"
 msgstr ""
 
-#: src/declarative/ActionDefinitions.qml:64 src/kpart/Part.cpp:783
+#: src/declarative/ActionDefinitions.qml:64
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Left"
+msgctxt "@action"
+msgid "Move Divider Left"
+msgstr "將分頁左移"
+
+#: src/declarative/ActionDefinitions.qml:65
+#, fuzzy, kde-format
+#| msgctxt "@action"
+#| msgid "Move Tab Right"
+msgctxt "@action"
+msgid "Move Divider Right"
+msgstr "將分頁右移"
+
+#: src/declarative/ActionDefinitions.qml:66
+#, kde-format
+msgctxt "@action"
+msgid "Move Divider Up"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:67
+#, kde-format
+msgctxt "@action"
+msgid "Move Divider Down"
+msgstr ""
+
+#: src/declarative/ActionDefinitions.qml:72
+#, kde-format
+msgctxt "@title:group"
+msgid "Terminal"
+msgstr "終端機"
+
+#: src/declarative/ActionDefinitions.qml:74
+#, kde-format
+msgctxt "@action"
+msgid "Copy"
+msgstr "複製"
+
+#: src/declarative/ActionDefinitions.qml:75
+#, kde-format
+msgctxt "@action"
+msgid "Paste"
+msgstr "貼上"
+
+#: src/declarative/ActionDefinitions.qml:76
+#, kde-format
+msgctxt "@action"
+msgid "Paste Selection"
+msgstr "貼上選擇區"
+
+#: src/declarative/ActionDefinitions.qml:77
+#, kde-format
+msgctxt "@action"
+msgid "Select All"
+msgstr "全部選取"
+
+#: src/declarative/ActionDefinitions.qml:78
+#, kde-format
+msgctxt "@action"
+msgid "Keyboard Selection Mode"
+msgstr "鍵盤選取模式"
+
+#: src/declarative/ActionDefinitions.qml:79 src/kpart/Part.cpp:835
+#, kde-format
+msgctxt "@action"
+msgid "Save Output As…"
+msgstr "儲存輸出為…"
+
+#: src/declarative/ActionDefinitions.qml:80
+#, kde-format
+msgctxt "@action"
+msgid "Clear Scrollback"
+msgstr "清除回捲歷史"
+
+#: src/declarative/ActionDefinitions.qml:81 src/kpart/Part.cpp:844
+#, kde-format
+msgctxt "@action"
+msgid "Reset Terminal"
+msgstr "重設終端機"
+
+#: src/declarative/ActionDefinitions.qml:82
+#, kde-format
+msgctxt "@action"
+msgid "Find…"
+msgstr "尋找…"
+
+#: src/declarative/ActionDefinitions.qml:87
+#, kde-format
+msgctxt "@action"
+msgid "Reset Zoom"
+msgstr "重設縮放"
+
+#: src/declarative/ActionDefinitions.qml:88 src/kpart/Part.cpp:787
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Up One Line"
-msgstr ""
+msgstr "向上捲動一行"
 
-#: src/declarative/ActionDefinitions.qml:65 src/kpart/Part.cpp:789
+#: src/declarative/ActionDefinitions.qml:89 src/kpart/Part.cpp:793
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Down One Line"
-msgstr ""
+msgstr "向下捲動一行"
 
-#: src/declarative/ActionDefinitions.qml:66 src/kpart/Part.cpp:795
+#: src/declarative/ActionDefinitions.qml:90 src/kpart/Part.cpp:799
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Up One Page"
-msgstr ""
+msgstr "向上捲動一頁"
 
-#: src/declarative/ActionDefinitions.qml:67 src/kpart/Part.cpp:801
+#: src/declarative/ActionDefinitions.qml:91 src/kpart/Part.cpp:805
 #, kde-format
 msgctxt "@action"
 msgid "Scroll Down One Page"
-msgstr ""
+msgstr "向下捲動一頁"
 
-#: src/declarative/ActionDefinitions.qml:68
+#: src/declarative/ActionDefinitions.qml:92
 #, kde-format
 msgctxt "@action"
 msgid "Previous Prompt"
-msgstr ""
+msgstr "上一個提示字串"
 
-#: src/declarative/ActionDefinitions.qml:69
+#: src/declarative/ActionDefinitions.qml:93
 #, kde-format
 msgctxt "@action"
 msgid "Next Prompt"
-msgstr ""
+msgstr "下一個提示字串"
 
-#: src/declarative/ActionDefinitions.qml:70 src/kpart/Part.cpp:755
+#: src/declarative/ActionDefinitions.qml:94 src/kpart/Part.cpp:759
 #, kde-format
 msgctxt "@action"
 msgid "Copy Last Command Output"
 msgstr "複製上次指令輸出"
 
-#: src/declarative/ActionDefinitions.qml:71 src/kpart/Part.cpp:864
+#: src/declarative/ActionDefinitions.qml:95 src/kpart/Part.cpp:868
 #, kde-format
 msgctxt "@action"
 msgid "Open Current Directory"
-msgstr ""
+msgstr "開啟目前目錄"
 
-#: src/declarative/ActionDefinitions.qml:72
+#: src/declarative/ActionDefinitions.qml:96
 #, kde-format
 msgctxt "@action"
 msgid "Open Link…"
-msgstr ""
+msgstr "開啟連結…"
 
-#: src/declarative/ActionDefinitions.qml:73 src/kpart/Part.cpp:868
+#: src/declarative/ActionDefinitions.qml:97 src/kpart/Part.cpp:872
 #, kde-format
 msgctxt "@action"
 msgid "Read-Only Terminal"
-msgstr ""
+msgstr "唯讀終端機"
 
-#: src/declarative/ActionDefinitions.qml:74
+#: src/declarative/ActionDefinitions.qml:98
 #, kde-format
 msgctxt "@action"
 msgid "Monitor for Activity"
-msgstr ""
+msgstr "監控活動"
 
-#: src/declarative/ActionDefinitions.qml:75
+#: src/declarative/ActionDefinitions.qml:99
 #, kde-format
 msgctxt "@action"
 msgid "Monitor for Silence"
-msgstr ""
+msgstr "監控靜默"
 
 #: src/declarative/components/WebShortcutMenu.qml:44
 #, kde-format
@@ -348,314 +478,406 @@ msgctxt "@action:inmenu"
 msgid "Configure Web Shortcuts…"
 msgstr "設定網頁捷徑…"
 
-#: src/declarative/Main.qml:66
+# Kwi 沒有 "profile"，它叫做 preset，但跟其他終端機的 profile 是一樣意思，因此在華語用設定檔應該是比「預設檔」還要好懂。
+# --Kisaragi
+#: src/declarative/Main.qml:68
 #, kde-format
 msgctxt "@info"
 msgid "The terminal preset is no longer available."
-msgstr ""
+msgstr "終端機設定檔已不再可用。"
 
-#: src/declarative/Main.qml:73 src/declarative/Main.qml:790
+#: src/declarative/Main.qml:75 src/declarative/Main.qml:809
 #, kde-format
 msgctxt "@title:menu"
 msgid "New Tab with Preset"
-msgstr ""
+msgstr "以設定檔新增分頁"
 
-#: src/declarative/Main.qml:96 src/declarative/Main.qml:812
+#: src/declarative/Main.qml:98 src/declarative/Main.qml:831
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Manage Presets…"
-msgstr ""
+msgstr "管理設定檔…"
 
-#: src/declarative/Main.qml:552 src/kpart/Part.cpp:757
+#: src/declarative/Main.qml:571 src/kpart/Part.cpp:761
 #, kde-format
 msgctxt "@info"
 msgid "No command output is marked by the shell in retained history."
-msgstr ""
+msgstr "已保留的歷史中沒有被 shell 標記的指令輸出。"
 
-#: src/declarative/Main.qml:782
+#: src/declarative/Main.qml:801
 #, kde-format
 msgctxt "@title:menu"
 msgid "File"
 msgstr "檔案"
 
-#: src/declarative/Main.qml:826 src/declarative/Main.qml:1186
+#: src/declarative/Main.qml:846 src/declarative/Main.qml:1247
 #, kde-format
 msgctxt "@title:menu"
 msgid "Edit"
 msgstr "編輯"
 
-#: src/declarative/Main.qml:831 src/declarative/Main.qml:1276
+#: src/declarative/Main.qml:851 src/declarative/Main.qml:1337
 #, kde-format
 msgctxt "@title:menu"
 msgid "View"
 msgstr "檢視"
 
-#: src/declarative/Main.qml:834 src/declarative/Main.qml:1144
+#: src/declarative/Main.qml:854 src/declarative/Main.qml:1190
 #, kde-format
 msgctxt "@title:menu"
 msgid "Tabs"
 msgstr "分頁"
 
-#: src/declarative/Main.qml:839 src/declarative/Main.qml:1228
+#: src/declarative/Main.qml:859 src/declarative/Main.qml:1289
 #, kde-format
 msgctxt "@title:menu"
 msgid "Output"
 msgstr "輸出"
 
-#: src/declarative/Main.qml:852
+#: src/declarative/Main.qml:872 src/declarative/Main.qml:1232
+#, kde-format
+msgctxt "@title:menu"
+msgid "Panes"
+msgstr ""
+
+#: src/declarative/Main.qml:887
 #, kde-format
 msgctxt "@title:menu"
 msgid "Settings"
 msgstr "設定"
 
-#: src/declarative/Main.qml:859
+#: src/declarative/Main.qml:894
 #, kde-format
 msgctxt "@title:menu"
 msgid "Help"
 msgstr "說明"
 
-#: src/declarative/Main.qml:902 src/ui/SettingsDialog.cpp:61
+#: src/declarative/Main.qml:935 src/ui/SettingsDialog.cpp:61
 #, kde-format
 msgctxt "@title"
 msgid "Appearance"
 msgstr "外觀"
 
-#: src/declarative/Main.qml:910 src/ui/SettingsDialog.cpp:67
+#: src/declarative/Main.qml:943 src/ui/SettingsDialog.cpp:67
 #, kde-format
 msgctxt "@title"
 msgid "Behavior"
 msgstr "行為"
 
-#: src/declarative/Main.qml:918 src/declarative/Main.qml:970
+#: src/declarative/Main.qml:951 src/declarative/Main.qml:1011
 #: src/ui/SettingsDialog.cpp:70
 #, kde-format
 msgctxt "@title"
 msgid "Terminal"
-msgstr ""
+msgstr "終端機"
 
-#: src/declarative/Main.qml:926 src/ui/SettingsDialog.cpp:72
+#: src/declarative/Main.qml:959 src/ui/SettingsDialog.cpp:72
 #, kde-format
 msgctxt "@title"
 msgid "Presets"
-msgstr ""
+msgstr "設定檔"
 
-#: src/declarative/Main.qml:934
+#: src/declarative/Main.qml:967
 #, kde-format
 msgctxt "@title"
 msgid "Keyboard"
-msgstr ""
+msgstr "鍵盤"
 
-#: src/declarative/Main.qml:1050
+#: src/declarative/Main.qml:1094
 #, kde-format
 msgctxt "@action:button"
 msgid "New Tab with Preset"
-msgstr ""
+msgstr "以設定檔新增分頁"
 
-#: src/declarative/Main.qml:1112
+#: src/declarative/Main.qml:1156
 #, kde-format
 msgctxt "@action:button"
 msgid "Application Menu"
 msgstr "應用程式選單"
 
-#: src/declarative/Main.qml:1360
-#, kde-format
-msgctxt "@info"
-msgid "Process exited with status %1."
-msgstr ""
-
-#: src/declarative/Main.qml:1360
-#, kde-format
-msgctxt "@info"
-msgid "Process finished."
-msgstr ""
-
-#: src/declarative/Main.qml:1419 src/kpart/Part.cpp:1048
+#: src/declarative/Main.qml:1495 src/kpart/Part.cpp:1052
 #, kde-format
 msgctxt "@action"
 msgid "Open Link"
-msgstr ""
+msgstr "開啟連結"
 
-#: src/declarative/Main.qml:1427 src/kpart/Part.cpp:1052
+#: src/declarative/Main.qml:1503 src/kpart/Part.cpp:1056
 #, kde-format
 msgctxt "@action"
 msgid "Copy Link"
 msgstr "複製連結"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Quit Kwi?"
-msgstr ""
+msgstr "離開 Kwi？"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Close All Terminals?"
 msgstr "要關閉所有終端機嗎？"
 
-#: src/declarative/Main.qml:1511
+#: src/declarative/Main.qml:1587
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@title:window"
+msgid "Close Tab?"
+msgstr "關閉分頁"
+
+#: src/declarative/Main.qml:1587
 #, kde-format
 msgctxt "@title:window"
 msgid "Close Terminal?"
 msgstr "要關閉終端機嗎？"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Quit Kwi"
-msgstr ""
+msgstr "離開 Kwi"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Close All Terminals"
 msgstr "關閉所有終端機"
 
-#: src/declarative/Main.qml:1519
+#: src/declarative/Main.qml:1595
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@action:button"
+msgid "Close Tab"
+msgstr "關閉分頁"
+
+#: src/declarative/Main.qml:1595
 #, kde-format
 msgctxt "@action:button"
 msgid "Close Terminal"
 msgstr "關閉終端機"
 
-#: src/declarative/Main.qml:1527 src/declarative/Main.qml:1604
-#: src/kpart/Part.cpp:340 src/kpart/Part.cpp:1127
+#: src/declarative/Main.qml:1603 src/declarative/Main.qml:1681
+#: src/kpart/Part.cpp:342 src/kpart/Part.cpp:1131
 #, kde-format
 msgctxt "@option:check"
 msgid "Do not ask again"
 msgstr "不要再詢問"
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Quitting will stop commands in all windows."
-msgstr ""
+msgstr "離開 Kwi 會終止所有視窗正在執行的指令。"
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Closing this window will stop its running commands."
-msgstr ""
+msgstr "關閉此視窗會終止它正在執行的指令。"
 
-#: src/declarative/Main.qml:1540
+#: src/declarative/Main.qml:1616
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid "Closing “%1” will stop its running command."
+msgctxt "@info"
+msgid "Closing “%1” will stop its running commands."
+msgstr "關閉「%1」會終止它正在執行的指令。"
+
+#: src/declarative/Main.qml:1616
 #, kde-format
 msgctxt "@info"
 msgid "Closing “%1” will stop its running command."
-msgstr ""
+msgstr "關閉「%1」會終止它正在執行的指令。"
 
-#: src/declarative/Main.qml:1589
+#: src/declarative/Main.qml:1666
 #, kde-format
 msgctxt "@title:window"
 msgid "Paste Multiple Lines?"
-msgstr ""
+msgstr "要貼上多行文字嗎？"
 
-#: src/declarative/Main.qml:1596
+#: src/declarative/Main.qml:1673
 #, kde-format
 msgctxt "@action:button"
 msgid "Paste"
-msgstr ""
+msgstr "貼上"
 
-#: src/declarative/Main.qml:1618
+#: src/declarative/Main.qml:1695
 #, kde-format
 msgctxt "@info"
 msgid "Pasting this text may run commands."
-msgstr ""
+msgstr "貼上此文字時可能會執行指令。"
 
-#: src/declarative/Main.qml:1635
+#: src/declarative/Main.qml:1712
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Paste preview"
-msgstr ""
+msgstr "貼上預覽"
 
-#: src/declarative/Main.qml:1642
+#: src/declarative/Main.qml:1719
 #, kde-format
 msgctxt "@info"
 msgid "Showing the first character."
 msgid_plural "Showing the first %1 characters."
-msgstr[0] ""
+msgstr[0] "正顯示最開始的 %1 個字元。"
 
-#: src/declarative/Main.qml:1748
+#: src/declarative/Main.qml:1824
 #, kde-format
 msgctxt "@title:window"
 msgid "Rename Tab"
 msgstr "重新命名分頁"
 
-#: src/declarative/Main.qml:1753
+#: src/declarative/Main.qml:1829
 #, kde-format
 msgctxt "@action:button"
 msgid "Rename"
 msgstr "重新命名"
 
-#: src/declarative/Main.qml:1769
+#: src/declarative/Main.qml:1845
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Automatic title"
 msgstr "自動標題"
 
-#: src/declarative/Main.qml:1770
+#: src/declarative/Main.qml:1846
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Tab title"
-msgstr ""
+msgstr "分頁標題"
 
-#: src/declarative/Main.qml:1777
+#: src/declarative/Main.qml:1853
 #, kde-format
 msgctxt "@info"
 msgid "Leave empty to use the automatic title."
-msgstr ""
+msgstr "留空來使用自動產生的標題。"
 
-#: src/declarative/Main.qml:1809
+#: src/declarative/Main.qml:1885
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Filter links…"
-msgstr ""
+msgstr "過濾連結…"
 
-#: src/declarative/Main.qml:1809
+#: src/declarative/Main.qml:1885
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Filter tabs…"
-msgstr ""
+msgstr "過濾分頁…"
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No links in the visible terminal output."
-msgstr ""
+msgstr "可見終端機輸出當中沒有連結。"
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No matching links."
-msgstr ""
+msgstr "沒有符合的連結。"
 
-#: src/declarative/Main.qml:1810
+#: src/declarative/Main.qml:1886
 #, kde-format
 msgctxt "@info"
 msgid "No matching tabs."
-msgstr ""
+msgstr "沒有符合的分頁。"
 
-#: src/declarative/Main.qml:1819
+#: src/declarative/Main.qml:1895
 #, kde-format
 msgctxt "@action:button"
 msgid "Copy Link"
 msgstr "複製連結"
 
-#: src/declarative/Main.qml:1868
+#: src/declarative/Main.qml:1944
 #, kde-format
 msgctxt "@title:window"
 msgid "Save Terminal Output"
-msgstr ""
+msgstr "儲存終端機輸出"
 
-#: src/declarative/Main.qml:1871
+#: src/declarative/Main.qml:1947
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Text files (*.txt)"
 msgstr "文字檔 (*.txt)"
 
-#: src/declarative/Main.qml:1871
+#: src/declarative/Main.qml:1947
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "All files (*)"
 msgstr "所有檔案 (*)"
+
+#: src/declarative/PaneContent.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "Process exited with status %1."
+msgstr "程序已離開，狀態為 %1。"
+
+#: src/declarative/PaneContent.qml:81
+#, kde-format
+msgctxt "@info"
+msgid "Process finished."
+msgstr "程序已完成。"
+
+#: src/declarative/PaneHeader.qml:133
+#, kde-format
+msgctxt "@action:button"
+msgid "Restore Panes"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:133
+#, kde-format
+msgctxt "@action:button"
+msgid "Maximize Pane"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:162
+#, kde-format
+msgctxt "@action:button"
+msgid "Pane Options"
+msgstr ""
+
+#: src/declarative/PaneHeader.qml:181
+#, fuzzy, kde-format
+#| msgid "Close Tab"
+msgctxt "@action:button"
+msgid "Close Pane"
+msgstr "關閉分頁"
+
+#: src/declarative/SessionProgress.qml:24
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Progress: %1%"
+msgstr "進度：%1%"
+
+#: src/declarative/SessionProgress.qml:24
+#: src/declarative/SessionProgress.qml:28
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "In progress"
+msgstr "進行中"
+
+#: src/declarative/SessionProgress.qml:26
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Error: %1%"
+msgstr "錯誤：%1%"
+
+#: src/declarative/SessionProgress.qml:26
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Error"
+msgstr "錯誤"
+
+#: src/declarative/SessionProgress.qml:30
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Paused: %1%"
+msgstr "已暫停：%1%"
+
+#: src/declarative/SessionProgress.qml:30
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Paused"
+msgstr "已暫停"
 
 #: src/declarative/settings/AppearanceSettings.qml:24
 #, kde-format
@@ -673,7 +895,7 @@ msgstr "文字"
 #, kde-format
 msgctxt "@option:check"
 msgid "Use system fixed-width font"
-msgstr ""
+msgstr "使用系統等寬字型"
 
 #: src/declarative/settings/AppearanceSettings.qml:63
 #, kde-format
@@ -683,153 +905,195 @@ msgstr "字型："
 
 #: src/declarative/settings/AppearanceSettings.qml:81
 #, kde-format
+msgctxt "@label:listbox"
+msgid "Bold text:"
+msgstr "粗體文字："
+
+#: src/declarative/settings/AppearanceSettings.qml:86
+#, kde-format
+msgctxt "@item:inlistbox bold text style"
+msgid "Bold font"
+msgstr "以粗體字顯示"
+
+#: src/declarative/settings/AppearanceSettings.qml:87
+#, kde-format
+msgctxt "@item:inlistbox bold text style"
+msgid "Bright colors"
+msgstr "以亮色顯示"
+
+#: src/declarative/settings/AppearanceSettings.qml:88
+#, kde-format
+msgctxt "@item:inlistbox bold text style"
+msgid "Bold font and bright colors"
+msgstr "以亮色粗體字顯示"
+
+#: src/declarative/settings/AppearanceSettings.qml:99
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Size (pt):"
-msgstr ""
+msgstr "大小 (pt)："
 
-#: src/declarative/settings/AppearanceSettings.qml:118
+#: src/declarative/settings/AppearanceSettings.qml:136
 #, kde-format
 msgctxt "@info font preview. Include letters, digits and shell punctuation."
 msgid "Aa Bb 0123456789 — ~/Documents $"
 msgstr "Aa Bb 0123456789 — ~/文件 $"
 
-#: src/declarative/settings/AppearanceSettings.qml:123
+#: src/declarative/settings/AppearanceSettings.qml:141
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal font preview"
-msgstr ""
+msgstr "終端機字型預覽"
 
-#: src/declarative/settings/AppearanceSettings.qml:129
+#: src/declarative/settings/AppearanceSettings.qml:147
 #, kde-format
 msgctxt "@title:group"
 msgid "Colors"
 msgstr "顏色"
 
-#: src/declarative/settings/AppearanceSettings.qml:132
+#: src/declarative/settings/AppearanceSettings.qml:150
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Window:"
-msgstr ""
+msgstr "視窗："
 
-#: src/declarative/settings/AppearanceSettings.qml:148
+#: src/declarative/settings/AppearanceSettings.qml:166
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Terminal:"
-msgstr ""
+msgstr "終端機："
 
-#: src/declarative/settings/AppearanceSettings.qml:175
+#: src/declarative/settings/AppearanceSettings.qml:193
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit Color Scheme…"
-msgstr ""
+msgstr "編輯配色方案…"
 
-#: src/declarative/settings/AppearanceSettings.qml:190
+#: src/declarative/settings/AppearanceSettings.qml:208
 #, kde-format
 msgctxt "@action:button"
 msgid "More Color Scheme Actions"
-msgstr ""
+msgstr "更多配色方案動作"
 
-#: src/declarative/settings/AppearanceSettings.qml:207
+#: src/declarative/settings/AppearanceSettings.qml:225
 #: src/declarative/settings/PresetsSettings.qml:202
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Duplicate…"
-msgstr ""
+msgstr "建立副本…"
 
-#: src/declarative/settings/AppearanceSettings.qml:214
+#: src/declarative/settings/AppearanceSettings.qml:232
 #: src/declarative/settings/PresetsSettings.qml:209
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Import…"
-msgstr ""
+msgstr "匯入…"
 
-#: src/declarative/settings/AppearanceSettings.qml:223
+#: src/declarative/settings/AppearanceSettings.qml:241
 #: src/declarative/settings/PresetsSettings.qml:218
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Remove"
 msgstr "移除"
 
-#: src/declarative/settings/AppearanceSettings.qml:235
+#: src/declarative/settings/AppearanceSettings.qml:253
 #, kde-format
 msgctxt "@label:slider"
 msgid "Background opacity:"
 msgstr "背景不透明度："
 
-#: src/declarative/settings/AppearanceSettings.qml:262
-#: src/declarative/settings/AppearanceSettings.qml:270
+#: src/declarative/settings/AppearanceSettings.qml:280
+#: src/declarative/settings/AppearanceSettings.qml:288
 #, kde-format
 msgctxt "@label"
 msgid "%1%"
 msgstr "%1%"
 
-#: src/declarative/settings/AppearanceSettings.qml:278
+#: src/declarative/settings/AppearanceSettings.qml:296
 #, kde-format
 msgctxt "@option:check"
 msgid "Blur"
 msgstr "模糊"
 
-#: src/declarative/settings/AppearanceSettings.qml:292
+#: src/declarative/settings/AppearanceSettings.qml:310
+#, kde-format
+msgctxt "@title:group"
+msgid "Scrollbar"
+msgstr "捲軸列"
+
+#: src/declarative/settings/AppearanceSettings.qml:316
+#, kde-format
+msgctxt "@option:check"
+msgid "Show scrollbar"
+msgstr "顯示捲軸列"
+
+#: src/declarative/settings/AppearanceSettings.qml:329
 #, kde-format
 msgctxt "@title:group"
 msgid "Tab Bar"
-msgstr ""
+msgstr "分頁列"
 
-#: src/declarative/settings/AppearanceSettings.qml:295
+#: src/declarative/settings/AppearanceSettings.qml:332
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Position:"
-msgstr ""
+msgstr "位置："
 
-#: src/declarative/settings/AppearanceSettings.qml:300
+#: src/declarative/settings/AppearanceSettings.qml:337
 #, kde-format
 msgctxt "@item:inlistbox tab bar position"
 msgid "Top"
-msgstr ""
+msgstr "頂部"
 
-#: src/declarative/settings/AppearanceSettings.qml:300
+#: src/declarative/settings/AppearanceSettings.qml:337
 #, kde-format
 msgctxt "@item:inlistbox tab bar position"
 msgid "Bottom"
-msgstr ""
+msgstr "底部"
 
-#: src/declarative/settings/AppearanceSettings.qml:314
+#: src/declarative/settings/AppearanceSettings.qml:351
 #, kde-format
 msgctxt "@option:check"
 msgid "Hide for single tabs"
-msgstr ""
+msgstr "只有一個分頁時隱藏"
 
-#: src/declarative/settings/AppearanceSettings.qml:334
+#: src/declarative/settings/AppearanceSettings.qml:371
 #, kde-format
 msgctxt "@info"
 msgid ""
 "A hidden tab bar can be brought back with %1, or you can access application "
 "settings from the context menu."
-msgstr "隱藏的分頁列可以用 %1 重新顯示，也可以用內文選單存取應用程式設定。"
+msgstr "隱藏的分頁列可以用 %1 重新顯示，也可以用情境選單存取應用程式設定。"
 
-#: src/declarative/settings/AppearanceSettings.qml:334
+#: src/declarative/settings/AppearanceSettings.qml:371
 #, kde-format
 msgctxt "@info"
 msgid "You can access application settings from the context menu."
-msgstr ""
+msgstr "您可以從情境選單來開啟應用程式設定。"
 
-#: src/declarative/settings/AppearanceSettings.qml:342
+#: src/declarative/settings/AppearanceSettings.qml:379
 #, kde-format
 msgctxt "@option:check"
 msgid "Show status icons"
+msgstr "顯示狀態圖示"
+
+#: src/declarative/settings/AppearanceSettings.qml:398
+#, kde-format
+msgctxt "@option:check"
+msgid "Show pane headers"
 msgstr ""
 
-#: src/declarative/settings/AppearanceSettings.qml:377
+#: src/declarative/settings/AppearanceSettings.qml:433
 #, kde-format
 msgctxt "@title:window"
 msgid "Import Color Scheme"
-msgstr ""
+msgstr "匯入配色方案"
 
-#: src/declarative/settings/AppearanceSettings.qml:378
+#: src/declarative/settings/AppearanceSettings.qml:434
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Konsole Color Schemes (*.colorscheme)"
-msgstr ""
+msgstr "Konsole 配色方案 (*.colorscheme)"
 
 #: src/declarative/settings/BehaviorSettings.qml:18
 #, kde-format
@@ -838,48 +1102,46 @@ msgid "Behavior"
 msgstr "行為"
 
 #: src/declarative/settings/BehaviorSettings.qml:29
-#, fuzzy, kde-format
-#| msgctxt "@action"
-#| msgid "New Window"
+#, kde-format
 msgctxt "@title:group"
 msgid "Windows"
-msgstr "新視窗"
+msgstr "視窗"
 
 #: src/declarative/settings/BehaviorSettings.qml:33
 #, kde-format
 msgctxt "@label:listbox"
 msgid "When opened by other applications:"
-msgstr ""
+msgstr "由其他應用程式開啟時："
 
 #: src/declarative/settings/BehaviorSettings.qml:40
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Open a new window"
-msgstr ""
+msgstr "開啟新視窗"
 
 #: src/declarative/settings/BehaviorSettings.qml:40
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Open a new tab"
-msgstr ""
+msgstr "開啟新分頁"
 
 #: src/declarative/settings/BehaviorSettings.qml:54
 #, kde-format
 msgctxt "@option:check"
 msgid "Use custom size for new windows"
-msgstr ""
+msgstr "為新視窗使用自訂大小"
 
 #: src/declarative/settings/BehaviorSettings.qml:66
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Columns:"
-msgstr ""
+msgstr "欄數："
 
 #: src/declarative/settings/BehaviorSettings.qml:84
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Rows:"
-msgstr ""
+msgstr "列數："
 
 #: src/declarative/settings/BehaviorSettings.qml:103
 #, kde-format
@@ -909,7 +1171,7 @@ msgstr "剪貼簿"
 #, kde-format
 msgctxt "@info"
 msgid "Middle-click paste also works with this option off."
-msgstr ""
+msgstr "關閉此選項時仍然可以點擊中鍵來貼上。"
 
 #: src/declarative/settings/BehaviorSettings.qml:145
 #, kde-format
@@ -921,274 +1183,394 @@ msgstr "將滑鼠所選的文字複製至剪貼簿"
 #, kde-format
 msgctxt "@title:group"
 msgid "Links"
-msgstr ""
+msgstr "連結"
 
 #: src/declarative/settings/BehaviorSettings.qml:164
 #, kde-format
 msgctxt "@option:check"
 msgid "Require Ctrl when clicking links"
-msgstr ""
+msgstr "要求按住 Ctrl 才能點擊連結"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Black"
-msgstr ""
+msgstr "黑色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Red"
-msgstr ""
+msgstr "紅色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Green"
-msgstr ""
+msgstr "綠色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Yellow"
-msgstr ""
+msgstr "黃色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Blue"
-msgstr ""
+msgstr "藍色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Magenta"
-msgstr ""
+msgstr "紫紅色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "Cyan"
-msgstr ""
+msgstr "青色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:28
+#: src/declarative/settings/ColorSchemeEditor.qml:30
 #, kde-format
 msgctxt "@label:color"
 msgid "White"
-msgstr ""
+msgstr "白色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Black"
-msgstr ""
+msgstr "亮黑色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Red"
-msgstr ""
+msgstr "亮紅色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Green"
-msgstr ""
+msgstr "亮綠色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Yellow"
-msgstr ""
+msgstr "亮黃色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Blue"
-msgstr ""
+msgstr "亮藍色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Magenta"
-msgstr ""
+msgstr "亮紫紅"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright Cyan"
-msgstr ""
+msgstr "亮青色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:29
+#: src/declarative/settings/ColorSchemeEditor.qml:31
 #, kde-format
 msgctxt "@label:color"
 msgid "Bright White"
-msgstr ""
+msgstr "亮白色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:39
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Black"
+msgstr "淡黑色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Red"
+msgstr "淡紅色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Green"
+msgstr "淡綠色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Yellow"
+msgstr "淡黃色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Blue"
+msgstr "淡藍色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Magenta"
+msgstr "淡紫紅"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Cyan"
+msgstr "淡青色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:32
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint White"
+msgstr "淡白色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:43
+#, kde-format
+msgctxt "@info:accessibility"
+msgid "Uses the normal color, %1. Opens a color chooser."
+msgstr "使用一般顏色：%1。會開啟顏色選擇器。"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:44
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Current color: %1. Opens a color chooser."
 msgstr "目前顏色：%1。會開啟顏色選擇器。"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:73
+#: src/declarative/settings/ColorSchemeEditor.qml:93
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Uses the normal color"
+msgstr "使用一般的色彩"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:102
+#, kde-format
+msgctxt "@action:button %1 is a color name"
+msgid "Use normal color for %1"
+msgstr "為 %1 使用一般色彩"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:130
 #, kde-format
 msgctxt "@label:color"
 msgid "%1:"
 msgstr "%1："
 
-#: src/declarative/settings/ColorSchemeEditor.qml:159
+#: src/declarative/settings/ColorSchemeEditor.qml:234
 #: src/declarative/settings/PresetsSettings.qml:101
 #: src/declarative/settings/PresetsSettings.qml:440
 #, kde-format
 msgctxt "@action:button"
 msgid "Save"
-msgstr ""
+msgstr "儲存"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:167
+#: src/declarative/settings/ColorSchemeEditor.qml:242
 #, kde-format
 msgctxt "@title:window"
 msgid "Duplicate Color Scheme"
-msgstr ""
+msgstr "建立配色方案副本"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:167
+#: src/declarative/settings/ColorSchemeEditor.qml:242
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit Color Scheme"
-msgstr ""
+msgstr "編輯配色方案"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:195
+#: src/declarative/settings/ColorSchemeEditor.qml:270
 #, kde-format
 msgctxt "@title:group"
 msgid "Preview"
-msgstr ""
+msgstr "預覽"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:206
+#: src/declarative/settings/ColorSchemeEditor.qml:281
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Color scheme preview"
 msgstr "配色方案預覽"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:217
+#: src/declarative/settings/ColorSchemeEditor.qml:292
 #, kde-format
 msgctxt "@info color scheme preview. Keep the shell command syntax intact."
 msgid "user@host:~/Documents $ echo \"Hello, world\""
-msgstr ""
+msgstr "user@host:~/文件 $ echo \"Hello, world\""
 
-#: src/declarative/settings/ColorSchemeEditor.qml:235
+#: src/declarative/settings/ColorSchemeEditor.qml:301
+#, fuzzy, kde-format
+#| msgctxt "@label:listbox"
+#| msgid "Bold text:"
+msgctxt "@info color scheme preview"
+msgid "Bold text"
+msgstr "粗體文字："
+
+#: src/declarative/settings/ColorSchemeEditor.qml:320
 #, kde-format
 msgctxt "@info short color sample"
 msgid "Aa"
 msgstr "Aa"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:259
+#: src/declarative/settings/ColorSchemeEditor.qml:345
 #: src/declarative/settings/PresetsSettings.qml:230
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Name:"
-msgstr ""
+msgstr "名稱："
 
-#: src/declarative/settings/ColorSchemeEditor.qml:269
+#: src/declarative/settings/ColorSchemeEditor.qml:355
 #, kde-format
 msgctxt "@label:color"
 msgid "Text:"
 msgstr "文字："
 
-#: src/declarative/settings/ColorSchemeEditor.qml:272
+#: src/declarative/settings/ColorSchemeEditor.qml:358
 #, kde-format
 msgctxt "@title:window"
 msgid "Text Color"
 msgstr "文字顏色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:273
+#: src/declarative/settings/ColorSchemeEditor.qml:359
 #, kde-format
 msgctxt "@label:color"
 msgid "Text"
 msgstr "文字"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:280
+#: src/declarative/settings/ColorSchemeEditor.qml:365
+#, fuzzy, kde-format
+#| msgctxt "@label:listbox"
+#| msgid "Bold text:"
+msgctxt "@label:color"
+msgid "Bold text:"
+msgstr "粗體文字："
+
+#: src/declarative/settings/ColorSchemeEditor.qml:367
+#, fuzzy, kde-format
+#| msgctxt "@label:listbox"
+#| msgid "Bold text:"
+msgctxt "@label:color"
+msgid "Bold Text"
+msgstr "粗體文字："
+
+#: src/declarative/settings/ColorSchemeEditor.qml:375
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint text:"
+msgstr "淡色文字："
+
+#: src/declarative/settings/ColorSchemeEditor.qml:377
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Text"
+msgstr "淡色文字"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:383
 #, kde-format
 msgctxt "@label:color"
 msgid "Background:"
 msgstr "背景："
 
-#: src/declarative/settings/ColorSchemeEditor.qml:283
+#: src/declarative/settings/ColorSchemeEditor.qml:386
 #, kde-format
 msgctxt "@title:window"
 msgid "Background Color"
 msgstr "背景顏色"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:284
+#: src/declarative/settings/ColorSchemeEditor.qml:387
 #, kde-format
 msgctxt "@label:color"
 msgid "Background"
 msgstr "背景"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:290
+#: src/declarative/settings/ColorSchemeEditor.qml:393
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint background:"
+msgstr "淡色背景："
+
+#: src/declarative/settings/ColorSchemeEditor.qml:395
+#, kde-format
+msgctxt "@label:color"
+msgid "Faint Background"
+msgstr "淡色背景"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:400
 #, kde-format
 msgctxt "@title:group"
 msgid "Terminal Colors"
-msgstr ""
+msgstr "終端機色彩"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:304
+#: src/declarative/settings/ColorSchemeEditor.qml:414
 #, kde-format
 msgctxt "@label:column"
 msgid "Normal"
-msgstr ""
+msgstr "一般"
 
-#: src/declarative/settings/ColorSchemeEditor.qml:312
+#: src/declarative/settings/ColorSchemeEditor.qml:422
 #, kde-format
 msgctxt "@label:column"
 msgid "Bright"
-msgstr ""
+msgstr "亮色"
+
+#: src/declarative/settings/ColorSchemeEditor.qml:430
+#, kde-format
+msgctxt "@label:column"
+msgid "Faint"
+msgstr "淡色"
 
 #: src/declarative/settings/PresetsSettings.qml:23
 #, kde-format
 msgctxt "@title:window"
 msgid "Presets"
-msgstr ""
+msgstr "設定檔"
 
 #: src/declarative/settings/PresetsSettings.qml:111
 #, kde-format
 msgctxt "@action:button"
 msgid "Reset"
-msgstr ""
+msgstr "重設"
 
 #: src/declarative/settings/PresetsSettings.qml:123
 #, kde-format
 msgctxt "@title:group"
 msgid "New Sessions"
-msgstr ""
+msgstr "新工作階段"
 
 #: src/declarative/settings/PresetsSettings.qml:126
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Default preset:"
-msgstr ""
+msgstr "預設設定檔："
 
 #: src/declarative/settings/PresetsSettings.qml:143
 #, kde-format
 msgctxt "@title:group"
 msgid "Manage Presets"
-msgstr ""
+msgstr "管理設定檔"
 
 #: src/declarative/settings/PresetsSettings.qml:146
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Preset:"
-msgstr ""
+msgstr "設定檔："
 
 #: src/declarative/settings/PresetsSettings.qml:171
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit Preset"
-msgstr ""
+msgstr "編輯設定檔"
 
 #: src/declarative/settings/PresetsSettings.qml:185
 #, kde-format
 msgctxt "@action:button"
 msgid "More Preset Actions"
-msgstr ""
+msgstr "更多設定檔動作"
 
 #: src/declarative/settings/PresetsSettings.qml:245
 #, kde-format
@@ -1200,13 +1582,13 @@ msgstr "指令："
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "System shell"
-msgstr ""
+msgstr "系統 shell"
 
 #: src/declarative/settings/PresetsSettings.qml:258
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Starting folder:"
-msgstr ""
+msgstr "起始資料夾："
 
 #: src/declarative/settings/PresetsSettings.qml:263
 #, kde-format
@@ -1218,7 +1600,7 @@ msgstr "目前資料夾"
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Home folder"
-msgstr ""
+msgstr "家資料夾"
 
 #: src/declarative/settings/PresetsSettings.qml:263
 #, kde-format
@@ -1248,13 +1630,13 @@ msgstr "選擇起始資料夾"
 #, kde-format
 msgctxt "@label"
 msgid "Environment:"
-msgstr ""
+msgstr "環境："
 
 #: src/declarative/settings/PresetsSettings.qml:307
 #, kde-format
 msgctxt "@info"
 msgid "No additional variables."
-msgstr ""
+msgstr "沒有額外變數。"
 
 #: src/declarative/settings/PresetsSettings.qml:344
 #, kde-format
@@ -1266,7 +1648,7 @@ msgstr "（空白）"
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit %1"
-msgstr ""
+msgstr "編輯 %1"
 
 #: src/declarative/settings/PresetsSettings.qml:365
 #, kde-format
@@ -1284,13 +1666,13 @@ msgstr "新增變數…"
 #, kde-format
 msgctxt "@title:window"
 msgid "Unsaved Preset Changes"
-msgstr ""
+msgstr "設定檔變更尚未儲存"
 
 #: src/declarative/settings/PresetsSettings.qml:401
 #, kde-format
 msgctxt "@info"
 msgid "Save changes before continuing?"
-msgstr ""
+msgstr "要儲存變更嗎？"
 
 #: src/declarative/settings/PresetsSettings.qml:430
 #, kde-format
@@ -1302,7 +1684,7 @@ msgstr "新增環境變數"
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit Environment Variable"
-msgstr ""
+msgstr "編輯環境變數"
 
 #: src/declarative/settings/PresetsSettings.qml:440
 #, kde-format
@@ -1314,19 +1696,19 @@ msgstr "新增"
 #, kde-format
 msgctxt "@label:textbox environment variable name"
 msgid "Name:"
-msgstr ""
+msgstr "名稱："
 
 #: src/declarative/settings/PresetsSettings.qml:480
 #, kde-format
 msgctxt "@label:textbox environment variable value"
 msgid "Value:"
-msgstr ""
+msgstr "值："
 
 #: src/declarative/settings/PresetsSettings.qml:508
 #, kde-format
 msgctxt "@title:window"
 msgid "Remove Preset"
-msgstr ""
+msgstr "移除設定檔"
 
 #: src/declarative/settings/PresetsSettings.qml:522
 #, kde-format
@@ -1338,25 +1720,25 @@ msgstr "移除"
 #, kde-format
 msgctxt "@info"
 msgid "Remove preset “%1”? New sessions will use System Shell."
-msgstr ""
+msgstr "要移除設定檔「%1」嗎？新工作階段將會使用「系統 Shell」設定檔。"
 
 #: src/declarative/settings/PresetsSettings.qml:537
 #, kde-format
 msgctxt "@info"
 msgid "Remove preset “%1”?"
-msgstr ""
+msgstr "要移除設定檔「%1」嗎？"
 
 #: src/declarative/settings/PresetsSettings.qml:556
 #, kde-format
 msgctxt "@title:window"
 msgid "Import Terminal Preset"
-msgstr ""
+msgstr "匯入終端機設定檔"
 
 #: src/declarative/settings/PresetsSettings.qml:557
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Kwi Launch Presets (*.preset)"
-msgstr ""
+msgstr "Kwi 啟動設定檔 (*.preset)"
 
 #: src/declarative/settings/PresetsSettings.qml:565
 #, kde-format
@@ -1368,7 +1750,7 @@ msgstr "選擇起始資料夾"
 #, kde-format
 msgctxt "@title:window"
 msgid "Terminal"
-msgstr ""
+msgstr "終端機"
 
 #: src/declarative/settings/TerminalSettings.qml:77
 #, kde-format
@@ -1398,31 +1780,31 @@ msgstr "目錄路徑"
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "User name"
-msgstr ""
+msgstr "使用者名稱"
 
 #: src/declarative/settings/TerminalSettings.qml:109
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Host name"
-msgstr ""
+msgstr "主機名稱"
 
 #: src/declarative/settings/TerminalSettings.qml:115
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Host name (short)"
-msgstr ""
+msgstr "主機名稱（簡短）"
 
 #: src/declarative/settings/TerminalSettings.qml:123
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Opening brace: {"
-msgstr ""
+msgstr "左大括號: {"
 
 #: src/declarative/settings/TerminalSettings.qml:129
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Closing brace: }"
-msgstr ""
+msgstr "右大括號: }"
 
 #: src/declarative/settings/TerminalSettings.qml:136
 #, kde-format
@@ -1434,39 +1816,39 @@ msgstr "工作階段標題"
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Tab title format:"
-msgstr ""
+msgstr "分頁標題格式："
 
 #: src/declarative/settings/TerminalSettings.qml:141
 #, kde-format
 msgctxt "@info"
 msgid "Renamed tabs keep their names."
-msgstr ""
+msgstr "不會改變已重新命名過的分頁的名稱。"
 
 #: src/declarative/settings/TerminalSettings.qml:171
 #: src/declarative/settings/TerminalSettings.qml:241
 #, kde-format
 msgctxt "@action:button"
 msgid "Insert"
-msgstr ""
+msgstr "插入"
 
 #: src/declarative/settings/TerminalSettings.qml:197
 #: src/declarative/settings/TerminalSettings.qml:267
 #, kde-format
 msgctxt "@label"
 msgid "Preview:"
-msgstr ""
+msgstr "預覽："
 
 #: src/declarative/settings/TerminalSettings.qml:210
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Remote tab title format:"
-msgstr ""
+msgstr "遠端分頁標題格式："
 
 #: src/declarative/settings/TerminalSettings.qml:282
 #, kde-format
 msgctxt "@option:check"
 msgid "Use application title for the window"
-msgstr ""
+msgstr "為視窗使用應用程式標題"
 
 #: src/declarative/settings/TerminalSettings.qml:295
 #, kde-format
@@ -1478,50 +1860,50 @@ msgstr "回捲歷史"
 #, kde-format
 msgctxt "@label:listbox"
 msgid "History:"
-msgstr ""
+msgstr "歷史："
 
 #: src/declarative/settings/TerminalSettings.qml:309
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "None"
-msgstr ""
+msgstr "無"
 
 #: src/declarative/settings/TerminalSettings.qml:309
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Limited"
-msgstr ""
+msgstr "有限"
 
 #: src/declarative/settings/TerminalSettings.qml:309
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Unlimited"
-msgstr ""
+msgstr "無限制"
 
 #: src/declarative/settings/TerminalSettings.qml:325
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Retained lines"
-msgstr ""
+msgstr "保留行數"
 
 #: src/declarative/settings/TerminalSettings.qml:340
 #, kde-format
 msgctxt "@label unit after the retained-line count"
 msgid "line"
 msgid_plural "lines"
-msgstr[0] ""
+msgstr[0] "行"
 
 #: src/declarative/settings/TerminalSettings.qml:348
 #, kde-format
 msgctxt "@title:group"
 msgid "Monitoring"
-msgstr ""
+msgstr "監控"
 
 #: src/declarative/settings/TerminalSettings.qml:351
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Silence timeout (seconds):"
-msgstr ""
+msgstr "停止輸出幾秒算是靜默："
 
 #: src/declarative/settings/TerminalSettings.qml:370
 #, kde-format
@@ -1533,25 +1915,25 @@ msgstr "游標"
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Shape:"
-msgstr ""
+msgstr "形狀："
 
 #: src/declarative/settings/TerminalSettings.qml:382
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Block"
-msgstr ""
+msgstr "方塊"
 
 #: src/declarative/settings/TerminalSettings.qml:386
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Beam"
-msgstr ""
+msgstr "I 字"
 
 #: src/declarative/settings/TerminalSettings.qml:390
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Underline"
-msgstr ""
+msgstr "底線"
 
 #: src/declarative/settings/TerminalSettings.qml:406
 #, kde-format
@@ -1559,122 +1941,85 @@ msgctxt "@option:check"
 msgid "Blink cursor"
 msgstr "游標閃爍"
 
-#: src/declarative/TerminalPane.qml:17
+#: src/declarative/TerminalPane.qml:18
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal: %1"
-msgstr ""
+msgstr "終端機：%1"
 
-#: src/declarative/TerminalPane.qml:17
+#: src/declarative/TerminalPane.qml:18
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Terminal"
-msgstr ""
+msgstr "終端機"
 
-#: src/declarative/TerminalSearchBar.qml:70
+#: src/declarative/TerminalSearchBar.qml:74
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Find in terminal…"
-msgstr ""
+msgstr "在終端機尋找…"
 
-#: src/declarative/TerminalSearchBar.qml:71
+#: src/declarative/TerminalSearchBar.qml:75
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Find in terminal"
-msgstr ""
+msgstr "在終端機尋找"
 
-#: src/declarative/TerminalSearchBar.qml:135
+#: src/declarative/TerminalSearchBar.qml:142
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "Searching terminal output"
-msgstr ""
+msgstr "正在搜尋終端機輸出"
 
-#: src/declarative/TerminalSearchBar.qml:152
+#: src/declarative/TerminalSearchBar.qml:159
 #, kde-format
 msgctxt "@action:button"
 msgid "Next Match"
-msgstr ""
+msgstr "下一筆符合"
 
-#: src/declarative/TerminalSearchBar.qml:166
+#: src/declarative/TerminalSearchBar.qml:173
 #, kde-format
 msgctxt "@action:button"
 msgid "Previous Match"
-msgstr ""
+msgstr "上一筆符合"
 
-#: src/declarative/TerminalSearchBar.qml:180
+#: src/declarative/TerminalSearchBar.qml:187
 #, kde-format
 msgctxt "@action:button"
 msgid "Close Find Bar"
 msgstr "關閉搜尋列"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring activity and silence"
-msgstr ""
+msgstr "正在監控活動與靜默"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring activity"
-msgstr ""
+msgstr "正在監控活動"
 
-#: src/declarative/TerminalTabButton.qml:25
+#: src/declarative/TerminalTabButton.qml:27
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Monitoring silence"
-msgstr ""
+msgstr "正在監控靜默"
 
-#: src/declarative/TerminalTabButton.qml:33
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Progress: %1%"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:33
-#: src/declarative/TerminalTabButton.qml:37
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "In progress"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:35
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Error: %1%"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:35
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Error"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:39
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Paused: %1%"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:39
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Paused"
-msgstr ""
-
-#: src/declarative/TerminalTabButton.qml:67
+#: src/declarative/TerminalTabButton.qml:55
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "%1, needs attention"
 msgstr "%1，需要注意"
 
-#: src/declarative/TerminalTabButton.qml:67 src/kpart/Part.cpp:440
+#: src/declarative/TerminalTabButton.qml:55 src/kpart/Part.cpp:442
 #, kde-format
 msgctxt "@info:accessibility"
 msgid "%1, new output"
 msgstr "%1，有新的輸出"
 
-#: src/declarative/TerminalTabButton.qml:120
+#: src/declarative/TerminalTabButton.qml:117
 #, kde-format
 msgctxt "@action:button"
 msgid "Close %1"
@@ -1684,321 +2029,374 @@ msgstr "關閉 %1"
 #, kde-format
 msgctxt "@action:button"
 msgid "Scroll Tabs Left"
-msgstr ""
+msgstr "向左捲動分頁"
 
-#: src/declarative/TerminalTabs.qml:428
+#: src/declarative/TerminalTabs.qml:490
 #, kde-format
 msgctxt "@action:button"
 msgid "Scroll Tabs Right"
-msgstr ""
+msgstr "向右捲動分頁"
 
-#: src/DesktopIntegration.cpp:77
+#: src/DesktopIntegration.cpp:79
 #, kde-format
 msgid "Terminal Notification"
-msgstr ""
+msgstr "終端機通知"
 
-#: src/DesktopIntegration.cpp:81
+#: src/DesktopIntegration.cpp:83
 #, kde-format
 msgid "Terminal Activity"
-msgstr ""
+msgstr "終端機活動"
 
-#: src/DesktopIntegration.cpp:81
+#: src/DesktopIntegration.cpp:83
 #, kde-format
 msgid "New output in %1"
-msgstr ""
+msgstr "%1 有新的輸出"
 
-#: src/DesktopIntegration.cpp:87
+#: src/DesktopIntegration.cpp:89
 #, kde-format
 msgid "Terminal Silence"
-msgstr ""
+msgstr "終端機靜默"
 
-#: src/DesktopIntegration.cpp:88
+#: src/DesktopIntegration.cpp:90
 #, kde-format
 msgid "No output in %2 for %1 second"
 msgid_plural "No output in %2 for %1 seconds"
-msgstr[0] ""
+msgstr[0] "%2 已經有 %1 秒沒有輸出了"
 
-#: src/DesktopIntegration.cpp:174 src/DesktopIntegration.cpp:200
+#: src/DesktopIntegration.cpp:176 src/DesktopIntegration.cpp:202
 #, kde-format
 msgid "This terminal is no longer available."
-msgstr ""
+msgstr "此終端機已不再可用。"
 
-#: src/DesktopIntegration.cpp:180
+#: src/DesktopIntegration.cpp:182
 #, kde-format
 msgid "Choose a local file to save terminal output."
-msgstr ""
+msgstr "請選擇要將終端機輸出儲存到哪個本地檔案。"
 
-#: src/DesktopIntegration.cpp:190
+#: src/DesktopIntegration.cpp:192
 #, kde-format
 msgid "Could not save terminal output: %1"
 msgstr "無法儲存終端機輸出：%1"
 
-#: src/DesktopIntegration.cpp:208
+#: src/DesktopIntegration.cpp:210
 #, kde-format
 msgid "The terminal's current folder is no longer available."
-msgstr ""
+msgstr "終端機的目前資料夾已不再可用。"
 
-#: src/DesktopIntegration.cpp:239
+#: src/DesktopIntegration.cpp:241
 #, kde-format
 msgid "Could not launch the desktop application: %1"
 msgstr "無法啟動桌面應用程式：%1"
 
-#: src/DesktopIntegration.cpp:274
+#: src/DesktopIntegration.cpp:276
 #, kde-format
 msgid "Could not open the link: %1"
 msgstr "無法開啟連結：%1"
 
-#: src/DesktopIntegration.cpp:283
+#: src/DesktopIntegration.cpp:285
 #, kde-format
 msgid "Terminal Bell"
-msgstr ""
+msgstr "終端機響鈴"
 
-#: src/DesktopIntegration.cpp:315
+#: src/DesktopIntegration.cpp:317
 #, kde-format
 msgid "Show Terminal"
 msgstr "顯示終端機"
 
-#: src/kpart/Part.cpp:125 src/kpart/Part.cpp:142
+#: src/kpart/Part.cpp:127 src/kpart/Part.cpp:144
 #, kde-format
 msgid "Kwi Terminal"
-msgstr ""
+msgstr "Kwi 終端機"
 
-#: src/kpart/Part.cpp:329
+#: src/kpart/Part.cpp:331
 #, kde-format
 msgid "Paste Multiple Lines?"
-msgstr ""
+msgstr "要貼上多行文字嗎？"
 
-#: src/kpart/Part.cpp:330
+#: src/kpart/Part.cpp:332
 #, kde-format
 msgid "Pasting this text may run commands."
-msgstr ""
+msgstr "貼上此文字時可能會執行指令。"
 
-#: src/kpart/Part.cpp:339
+#: src/kpart/Part.cpp:341
 #, kde-format
 msgid "Paste"
-msgstr ""
+msgstr "貼上"
 
-#: src/kpart/Part.cpp:664
+#: src/kpart/Part.cpp:668
 #, kde-format
 msgid "The supplied terminal descriptor is invalid."
-msgstr ""
+msgstr "提供的終端機描述子是無效的。"
 
-#: src/kpart/Part.cpp:769
+#: src/kpart/Part.cpp:773
 #, kde-format
 msgid "Paste Selection"
-msgstr ""
+msgstr "貼上選擇區"
 
-#: src/kpart/Part.cpp:834
+#: src/kpart/Part.cpp:838
 #, kde-format
 msgid "Clear Scrollback"
 msgstr "清除回捲歷史"
 
-#: src/kpart/Part.cpp:858
+#: src/kpart/Part.cpp:862
 #, kde-format
 msgid "Reset Zoom"
-msgstr ""
+msgstr "重設縮放"
 
-#: src/kpart/Part.cpp:875
+#: src/kpart/Part.cpp:879
 #, kde-format
 msgid "Monitor for Activity"
-msgstr ""
+msgstr "監控活動"
 
-#: src/kpart/Part.cpp:880
+#: src/kpart/Part.cpp:884
 #, kde-format
 msgid "Monitor for Silence"
-msgstr ""
-
-#: src/kpart/Part.cpp:886
-#, kde-format
-msgid "New Tab"
-msgstr ""
+msgstr "監控靜默"
 
 #: src/kpart/Part.cpp:890
+#, kde-format
+msgid "New Tab"
+msgstr "新增分頁"
+
+#: src/kpart/Part.cpp:894
 #, kde-format
 msgid "Rename Tab…"
 msgstr "重新命名分頁…"
 
-#: src/kpart/Part.cpp:894
+#: src/kpart/Part.cpp:898
 #, kde-format
 msgid "Next Tab"
-msgstr ""
+msgstr "下一個分頁"
 
-#: src/kpart/Part.cpp:902
+#: src/kpart/Part.cpp:906
 #, kde-format
 msgid "Previous Tab"
-msgstr ""
+msgstr "上一個分頁"
 
-#: src/kpart/Part.cpp:910
+#: src/kpart/Part.cpp:914
 #, kde-format
 msgid "Close Tab"
 msgstr "關閉分頁"
 
-#: src/kpart/Part.cpp:914
+#: src/kpart/Part.cpp:918
 #, kde-format
 msgid "Configure Kwi…"
 msgstr "設定 Kwi…"
 
-#: src/kpart/Part.cpp:919
-#, kde-format
-msgid "Manage Presets…"
-msgstr ""
-
 #: src/kpart/Part.cpp:923
 #, kde-format
-msgid "Edit Current Preset…"
-msgstr ""
+msgid "Manage Presets…"
+msgstr "管理設定檔…"
 
-#: src/kpart/Part.cpp:990
+#: src/kpart/Part.cpp:927
+#, kde-format
+msgid "Edit Current Preset…"
+msgstr "編輯目前設定檔…"
+
+#: src/kpart/Part.cpp:994
 #, kde-format
 msgid "Rename Tab"
 msgstr "重新命名分頁"
 
-#: src/kpart/Part.cpp:991
+#: src/kpart/Part.cpp:995
 #, kde-format
 msgid "Tab name (leave empty to use the automatic title):"
-msgstr ""
+msgstr "分頁名稱（留空來使用自動產生的標題）："
 
-#: src/kpart/Part.cpp:1097
+#: src/kpart/Part.cpp:1101
 #, kde-format
 msgid "Save Terminal Output"
-msgstr ""
+msgstr "儲存終端機輸出"
 
-#: src/kpart/Part.cpp:1102
+#: src/kpart/Part.cpp:1106
 #, kde-format
 msgid "Text Files (*.txt)"
 msgstr "文字檔 (*.txt)"
 
-#: src/kpart/Part.cpp:1117
+#: src/kpart/Part.cpp:1121
 #, kde-format
 msgid "Close Running Command?"
-msgstr ""
+msgstr "要關閉執行中的指令嗎？"
 
-#: src/kpart/Part.cpp:1124
+#: src/kpart/Part.cpp:1128
 #, kde-format
 msgid "Closing “%1” will stop its running command."
-msgstr ""
+msgstr "關閉「%1」會終止它正在執行的指令。"
 
-#: src/kpart/Part.cpp:1125
+#: src/kpart/Part.cpp:1129
 #, kde-format
 msgid "Close Terminal"
 msgstr "關閉終端機"
 
-#: src/main.cpp:33
+#: src/main.cpp:57
 #, kde-format
 msgid "-e requires a program."
 msgstr "-e 需要指定程式。"
 
-#: src/main.cpp:37
+#: src/main.cpp:61
 #, kde-format
 msgid "--preset requires a preset name."
 msgstr "--preset 需要提供預設集名稱。"
 
-#: src/main.cpp:83
+#: src/main.cpp:68
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--split requires --target."
+msgstr "--preset 需要提供預設集名稱。"
+
+#: src/main.cpp:72
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--target requires --split."
+msgstr "--preset 需要提供預設集名稱。"
+
+#: src/main.cpp:77
 #, kde-format
-msgid "Kwi"
+msgid "Unknown split direction: %1."
 msgstr ""
 
+#: src/main.cpp:81
+#, fuzzy, kde-format
+#| msgid "--preset requires a preset name."
+msgid "--target requires a valid session ID."
+msgstr "--preset 需要提供預設集名稱。"
+
 #: src/main.cpp:85
+#, kde-format
+msgid ""
+"--split cannot be combined with --new-tab, --fullscreen, or --tab-title."
+msgstr ""
+
+#: src/main.cpp:134
+#, kde-format
+msgid "Kwi"
+msgstr "Kwi"
+
+#: src/main.cpp:136
 #, kde-format
 msgid "A modern and fast terminal"
 msgstr "現代且高效能的終端機"
 
-#: src/main.cpp:87
+#: src/main.cpp:138
 #, kde-format
 msgid "© 2026 Kwi contributors"
 msgstr "© 2026 Kwi 貢獻者"
 
-#: src/main.cpp:90
+#: src/main.cpp:141
 #, kde-format
 msgid "Ghostty"
 msgstr "Ghostty"
 
-#: src/main.cpp:91
+#: src/main.cpp:142
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
 msgid "Your names"
-msgstr ""
+msgstr "Kisaragi Hiu"
 
-#: src/main.cpp:91
+#: src/main.cpp:142
 #, kde-format
 msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
-msgstr ""
+msgstr "mail@kisaragi-hiu.com"
 
-#: src/main.cpp:100
+#: src/main.cpp:151
 #, kde-format
 msgid "Start in this directory."
-msgstr ""
+msgstr "從此目錄中開始"
 
-#: src/main.cpp:100
+#: src/main.cpp:151
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "directory"
-msgstr ""
+msgstr "目錄"
 
-#: src/main.cpp:101
+#: src/main.cpp:152
 #, kde-format
 msgid "Start with this terminal preset."
-msgstr ""
+msgstr "用這個終端機設定檔啟動。"
 
-#: src/main.cpp:101
+#: src/main.cpp:152
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "name"
-msgstr ""
+msgstr "名稱"
 
-#: src/main.cpp:102
+#: src/main.cpp:153
 #, kde-format
 msgid "Keep the terminal open after its command exits."
-msgstr ""
+msgstr "指令離開之後保持終端機開啟。"
 
-#: src/main.cpp:103
+#: src/main.cpp:154
 #, kde-format
 msgid "Open a tab in the most recently active window."
-msgstr ""
+msgstr "在最近使用的視窗開啟分頁。"
 
-#: src/main.cpp:104
+#: src/main.cpp:155
 #, kde-format
 msgid "Open the window in full screen."
+msgstr "以全螢幕開啟視窗。"
+
+#: src/main.cpp:157
+#, kde-format
+msgid "Split the target pane (%1)."
 msgstr ""
 
-#: src/main.cpp:106
+#: src/main.cpp:158
+#, fuzzy, kde-format
+#| msgctxt "@info:shell command-line argument"
+#| msgid "directory"
+msgctxt "@info:shell command-line argument"
+msgid "direction"
+msgstr "目錄"
+
+#: src/main.cpp:160
+#, kde-format
+msgid "Target the pane identified by %1."
+msgstr ""
+
+#: src/main.cpp:161
+#, kde-format
+msgctxt "@info:shell command-line argument"
+msgid "id"
+msgstr ""
+
+#: src/main.cpp:163
 #, kde-format
 msgid "Set the initial tab title."
-msgstr ""
+msgstr "設定初始分頁標題"
 
-#: src/main.cpp:106
+#: src/main.cpp:163
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "title"
-msgstr ""
+msgstr "標題"
 
-#: src/main.cpp:107
+#: src/main.cpp:164
 #, kde-format
 msgid "Run the specified program."
-msgstr ""
+msgstr "執行指定的程式。"
 
-#: src/main.cpp:108
+#: src/main.cpp:165
 #, kde-format
 msgctxt "@info:shell command-line argument"
 msgid "program"
-msgstr ""
+msgstr "程式"
 
-#: src/main.cpp:109
+#: src/main.cpp:166
 #, kde-format
 msgid "Optional program and its arguments."
-msgstr ""
+msgstr "非必要的程式與它的參數。"
 
-#: src/main.cpp:110
+#: src/main.cpp:167
 #, kde-format
 msgctxt "@info:shell command-line syntax"
 msgid "[program [arguments…]]"
-msgstr ""
+msgstr "[程式 [參數…]]"
 
 #: src/settings/LaunchSettings.cpp:53
 #, kde-format
 msgid "Too many environment variables."
-msgstr ""
+msgstr "太多環境變數了。"
 
 #: src/settings/LaunchSettings.cpp:63
 #, kde-format
@@ -2012,43 +2410,43 @@ msgstr ""
 msgid ""
 "Enter a program followed by its arguments, or leave the command empty to use "
 "the system shell."
-msgstr ""
+msgstr "請輸入程式名及它的參數，或是將指令留空來使用系統 shell。"
 
 #: src/settings/LaunchSettings.cpp:86
 #, kde-format
 msgid "The command is too long or contains a null character."
-msgstr ""
+msgstr "指令太長了，或是包含 null 字元。"
 
 #: src/settings/LaunchSettings.cpp:94
 #, kde-format
 msgid "Only a custom working directory can contain a path."
-msgstr ""
+msgstr "只有自訂的工作目錄才能包含路徑。"
 
 #: src/settings/LaunchSettings.cpp:100
 #, kde-format
 msgid "Choose an absolute path for the working directory."
-msgstr ""
+msgstr "請選擇工作目錄的絕對路徑。"
 
 #: src/settings/LaunchSettings.cpp:105
 #, kde-format
 msgid "Choose how the working directory is determined."
-msgstr ""
+msgstr "請選擇如何決定工作目錄。"
 
 #: src/settings/PresetEditor.cpp:146
 #, kde-format
 msgid ""
 "Use letters, numbers and underscores. The name must not start with a number."
-msgstr ""
+msgstr "可以使用字母、數字或底線。名稱不能以數字開頭。"
 
 #: src/settings/PresetEditor.cpp:150
 #, kde-format
 msgid "Enter the value on a single line."
-msgstr ""
+msgstr "請輸入單行的值。"
 
 #: src/settings/PresetEditor.cpp:156
 #, kde-format
 msgid "This variable is no longer available."
-msgstr ""
+msgstr "此變數已不再可用。"
 
 #: src/settings/PresetEditor.cpp:163
 #, kde-format
@@ -2058,18 +2456,18 @@ msgstr "已經存在相同名稱的變數。"
 #: src/settings/PresetEditor.cpp:243
 #, kde-format
 msgid "Save or discard the current preset changes first."
-msgstr ""
+msgstr "請先決定要儲存還是捨棄對於目前設定檔的變更。"
 
 #: src/settings/PresetEditor.cpp:247 src/settings/TerminalPresets.cpp:143
 #, kde-format
 msgid "The terminal preset is not available."
-msgstr ""
+msgstr "終端機設定檔不可用。"
 
 #: src/settings/PresetEditor.cpp:273 src/settings/PresetEditor.cpp:282
 #, kde-format
 msgctxt "@item terminal preset"
 msgid "System Shell"
-msgstr ""
+msgstr "系統 Shell"
 
 #: src/settings/PresetEditor.cpp:274
 #, kde-format
@@ -2089,6 +2487,7 @@ msgid ""
 "Enter a program and its arguments. Quote spaces; shell operators and "
 "expansions are not supported."
 msgstr ""
+"請輸入程式與它的參數。空格請放在引號中；不支援 shell 運算子或參數展開語法。"
 
 #: src/settings/PresetEditor.cpp:321 src/settings/TerminalPresets.cpp:352
 #, kde-format
@@ -2098,94 +2497,94 @@ msgstr "名為 %1 的終端機預設檔已經存在。"
 #: src/settings/PresetEditor.cpp:338
 #, kde-format
 msgid "The preset was saved, but could not be made the default: %1"
-msgstr ""
+msgstr "已儲存設定檔，但無法將它設為預設值：%1"
 
 #: src/settings/PresetEditor.cpp:349 src/settings/TerminalPresets.cpp:321
 #, kde-format
 msgid "Only user-owned terminal presets can be removed."
-msgstr ""
+msgstr "只能移除使用者所擁有的終端機設定檔。"
 
 #: src/settings/TerminalPaletteModel.cpp:108
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "System"
-msgstr ""
+msgstr "系統"
 
 #: src/settings/TerminalPaletteModel.cpp:168
 #, kde-format
 msgctxt "@info"
 msgid "Choose a local Konsole color scheme file."
-msgstr ""
+msgstr "請選擇本地的 Konsole 配色方案檔案。"
 
 #: src/settings/TerminalPaletteModel.cpp:176
 #, kde-format
 msgctxt "@info"
 msgid "The color scheme could not be read or is too large."
-msgstr ""
+msgstr "配色方案無法讀取，或是太大了。"
 
 #: src/settings/TerminalPaletteModel.cpp:184
 #, kde-format
 msgctxt "@info"
 msgid "This file does not contain a valid terminal color scheme."
-msgstr ""
+msgstr "這個檔案不含有效的終端機配色方案。"
 
 #: src/settings/TerminalPaletteModel.cpp:196
-#: src/settings/TerminalPaletteModel.cpp:345
+#: src/settings/TerminalPaletteModel.cpp:370
 #, kde-format
 msgctxt "@info"
 msgid "The color scheme directory could not be created."
-msgstr ""
+msgstr "無法建立配色方案目錄。"
 
 #: src/settings/TerminalPaletteModel.cpp:206
 #, kde-format
 msgctxt "@info"
 msgid "The imported color scheme could not be saved."
-msgstr ""
+msgstr "匯入的配色方案無法儲存。"
 
 #: src/settings/TerminalPaletteModel.cpp:224
 #, kde-format
 msgctxt "@info"
 msgid "Only color schemes imported or created in Kwi can be removed."
-msgstr ""
+msgstr "只有在 Kwi 中建立或是匯入的配色方案才能被移除。"
 
-#: src/settings/TerminalPaletteModel.cpp:279
+#: src/settings/TerminalPaletteModel.cpp:296
 #, kde-format
 msgctxt "@item color scheme"
 msgid "Copy of %1"
 msgstr "%1 的副本"
 
-#: src/settings/TerminalPaletteModel.cpp:279
+#: src/settings/TerminalPaletteModel.cpp:296
 #, kde-format
 msgctxt "@item color scheme"
 msgid "%1 (Modified)"
 msgstr "%1（已修改）"
 
-#: src/settings/TerminalPaletteModel.cpp:322
+#: src/settings/TerminalPaletteModel.cpp:348
 #, kde-format
 msgctxt "@info"
-msgid "Choose an opaque foreground, background, and all 16 terminal colors."
-msgstr ""
+msgid "Choose opaque text, background, and terminal colors."
+msgstr "選擇不透明文字、背景與終端機的色彩。"
 
-#: src/settings/TerminalPaletteModel.cpp:339
+#: src/settings/TerminalPaletteModel.cpp:364
 #, kde-format
 msgctxt "@info"
 msgid "This color scheme cannot be overwritten. Create a new copy instead."
-msgstr ""
+msgstr "無法覆寫這個配色方案，請改為建立它的副本。"
 
-#: src/settings/TerminalPaletteModel.cpp:368
+#: src/settings/TerminalPaletteModel.cpp:415
 #, kde-format
 msgctxt "@info"
 msgid "The color scheme could not be saved."
-msgstr ""
+msgstr "配色方案無法儲存。"
 
-#: src/settings/TerminalPaletteModel.cpp:386
+#: src/settings/TerminalPaletteModel.cpp:433
 #, kde-format
 msgctxt "@info"
 msgid ""
 "Enter a color scheme name of 1 to 80 characters without control characters."
-msgstr ""
+msgstr "配色方案名稱應為 1 到 80 個字元長，且不能包含控制字元。"
 
-#: src/settings/TerminalPaletteModel.cpp:397
+#: src/settings/TerminalPaletteModel.cpp:444
 #, kde-format
 msgctxt "@info"
 msgid "A color scheme with this name already exists. Choose another name."
@@ -2194,60 +2593,60 @@ msgstr "已經存在相同名稱的配色方案。請選擇別的名稱。"
 #: src/settings/TerminalPresets.cpp:147
 #, kde-format
 msgid "The default terminal preset is managed by the system."
-msgstr ""
+msgstr "預設終端機設定檔是系統所管理的。"
 
 #: src/settings/TerminalPresets.cpp:153
 #, kde-format
 msgid "The default terminal preset could not be saved."
-msgstr ""
+msgstr "無法儲存預設終端機設定檔。"
 
 #: src/settings/TerminalPresets.cpp:182
 #, kde-format
 msgctxt "@item:inlistbox terminal preset"
 msgid "System Shell"
-msgstr ""
+msgstr "系統 Shell"
 
 #. i18n: System Shell is the reserved storage identifier and must remain untranslated.
 #: src/settings/TerminalPresets.cpp:260
 #, kde-format
 msgid "Choose a preset name of 1–80 characters other than System Shell."
-msgstr ""
+msgstr "設定檔名稱必須應為 1 到 80 個字元長，且名稱不能是 System Shell。"
 
 #: src/settings/TerminalPresets.cpp:266
 #, kde-format
 msgid "Make a copy to customize an installed terminal preset."
-msgstr ""
+msgstr "建立副本來自訂已安裝的終端機設定檔。"
 
 #: src/settings/TerminalPresets.cpp:276
 #, kde-format
 msgid "The terminal preset directory could not be created."
-msgstr ""
+msgstr "無法建立終端機設定檔目錄。"
 
 #: src/settings/TerminalPresets.cpp:283 src/settings/TerminalPresets.cpp:307
 #, kde-format
 msgid "The terminal preset could not be saved."
-msgstr ""
+msgstr "無法儲存終端機設定檔。"
 
 #: src/settings/TerminalPresets.cpp:297
 #, kde-format
 msgid "Choose a unique name for a user-owned terminal preset."
-msgstr ""
+msgstr "請為使用者終端機設定檔選擇一個不重複的名稱。"
 
 #: src/settings/TerminalPresets.cpp:342
 #, kde-format
 msgid "Choose a local Kwi terminal preset."
-msgstr ""
+msgstr "請選擇一個本地的 Kwi 終端機設定檔。"
 
 #: src/settings/TerminalPresets.cpp:348
 #, kde-format
 msgid "This file is not a valid Kwi launch preset."
-msgstr ""
+msgstr "這個檔案不是有效的 Kwi 啟動設定檔。"
 
-#: src/settings/TerminalSettings.cpp:163
+#: src/settings/TerminalSettings.cpp:166
 #, kde-format
 msgctxt "@info title format preview"
 msgid "Shell"
-msgstr ""
+msgstr "Shell"
 
 #: src/ui/SettingsDialog.cpp:35
 #, kde-format
@@ -2258,36 +2657,45 @@ msgstr "設定 Kwi 終端機"
 #: src/ui/SettingsDialog.cpp:152
 #, kde-format
 msgid "Save changes before closing?"
-msgstr ""
+msgstr "要在關閉前先儲存變更嗎？"
 
 #: src/ui/SettingsDialog.cpp:153
 #, kde-format
 msgctxt "@title:window"
 msgid "Unsaved Changes"
-msgstr ""
+msgstr "未儲存的變更"
 
 #: src/ui/TerminalWidget.cpp:69
 #, kde-format
 msgid "The terminal view is missing from the interface."
-msgstr ""
+msgstr "介面缺乏終端機檢視。"
 
 #: src/ui/TerminalWidget.cpp:99
 #, kde-format
 msgid "The terminal interface could not be loaded."
-msgstr ""
+msgstr "無法載入終端機介面。"
 
 #: src/ui/WebShortcutModel.cpp:94
 #, kde-format
 msgctxt "@title:menu"
 msgid "Search for '%1' with"
-msgstr ""
+msgstr "搜尋 '%1' 於"
 
-#: src/WindowManager.cpp:331
+#: src/WindowManager.cpp:464
 #, kde-format
 msgid "Could not initialize terminal graphics: %1"
 msgstr "無法初始化終端機圖形：%1"
 
-#: src/WindowManager.cpp:554
+#: src/WindowManager.cpp:687
 #, kde-format
 msgid "The terminal preset %1 is not available."
-msgstr ""
+msgstr "終端機設定檔 %1 不可用。"
+
+# Kwi 沒有 "profile"，它叫做 preset，但跟其他終端機的 profile 是一樣意思，因此在華語用設定檔應該是比「預設檔」還要好懂。
+# --Kisaragi
+#: src/WindowManager.cpp:713
+#, fuzzy, kde-format
+#| msgctxt "@info"
+#| msgid "The terminal preset is no longer available."
+msgid "The target terminal pane is no longer available."
+msgstr "終端機設定檔已不再可用。"

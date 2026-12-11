@@ -13,7 +13,7 @@ import org.kde.kwi
 RowLayout {
     id: root
 
-    required property SessionModel sessions
+    required property TabModel sessions
     property WindowManager dragController: null
     property int position: Controls.TabBar.Header
     property real outerPadding: 0
@@ -41,7 +41,7 @@ RowLayout {
     readonly property real occupiedRight: occupiedLeft + view.contentWidth
 
     signal activated(int index)
-    signal contextRequested(TerminalSession session)
+    signal contextRequested(TerminalTab tab)
     signal renameRequested(int index)
     signal newTabRequested
 
@@ -83,7 +83,7 @@ RowLayout {
         Drag.onDragFinished: action => finish(action)
 
         function finish(action: int): void {
-            root.dragController.finishTabDrag(token, action);
+            root.dragController.finishDrag(token, action);
             token = "";
             tab = null;
             exporting = false;
@@ -91,15 +91,15 @@ RowLayout {
             preview = null;
         }
 
-        function start(button: Item, session: TerminalSession, hotSpot: point, scenePosition: point): void {
-            const token = root.dragController.beginTabDrag(root.sessions, session);
+        function start(button: Item, terminalTab: TerminalTab, hotSpot: point, scenePosition: point): void {
+            const token = root.dragController.beginTabDrag(root.sessions, terminalTab);
 
             if (token.length === 0)
                 return;
 
             dragHelper.token = token;
             dragHelper.hotSpot = hotSpot;
-            tab = button;
+            dragHelper.tab = button;
             move(scenePosition);
         }
 
@@ -172,8 +172,10 @@ RowLayout {
         background: null
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.topMargin: position === Controls.TabBar.Header ? root.outerPadding : -root.outerPadding
-        Layout.bottomMargin: -Layout.topMargin
+        // Keep the outer inset from being rounded to a whole logical pixel.
+        Layout.preferredHeight: Math.ceil(implicitHeight - root.outerPadding) + root.outerPadding
+        Layout.topMargin: position === Controls.TabBar.Footer ? -root.outerPadding : 0
+        Layout.bottomMargin: position === Controls.TabBar.Header ? -root.outerPadding : 0
         clip: true
         position: root.position
         currentIndex: root.sessions.currentIndex
@@ -194,6 +196,23 @@ RowLayout {
         // Fill the toolbar height without making implicitHeight depend on actual height.
         implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, contentItem.implicitHeight + topPadding + bottomPadding)
         contentHeight: availableHeight
+
+        // Use Qt's clip rounding for the outer margin.
+        Item {
+            parent: tabBar
+            width: parent.width
+            height: root.outerPadding
+            y: root.position === Controls.TabBar.Header ? 0 : parent.height - height
+            z: 2
+            clip: true
+
+            Rectangle {
+                y: -parent.y
+                width: tabBar.width
+                height: tabBar.height
+                color: root.Kirigami.Theme.backgroundColor
+            }
+        }
 
         readonly property real tabWidth: Math.max(Kirigami.Units.gridUnit * 4, Math.min(Kirigami.Units.gridUnit * 14, width / Math.max(1, count)))
 
@@ -257,6 +276,10 @@ RowLayout {
                 width: tabBar.tabWidth
                 height: tabBar.availableHeight
                 tabPosition: root.position
+                outerPadding: root.outerPadding
+                // Keep the native background height exact at fractional scales.
+                topInset: root.position === Controls.TabBar.Header ? height - root.height : 0
+                bottomInset: root.position === Controls.TabBar.Footer ? root.outerPadding : 0
                 showStatusIcons: root.showStatusIcons
                 checked: index === root.sessions.currentIndex
                 draggable: root.dragController !== null
@@ -286,6 +309,7 @@ RowLayout {
 
                         if ((event.supportedActions & Qt.CopyAction) !== 0
                             && !event.formats.includes("application/x-kwi-terminal-tab")
+                            && !event.formats.includes("application/x-kwi-terminal-pane")
                             && (event.hasText || event.hasUrls || event.formats.includes("application/vnd.portal.filetransfer"))) {
                             event.accept(Qt.CopyAction);
                         }
@@ -302,10 +326,10 @@ RowLayout {
                 }
 
                 onClicked: root.activated(index)
-                onCloseRequested: root.sessions.closeSession(index)
-                onContextRequested: root.contextRequested(session)
+                onCloseRequested: root.sessions.closeTab(index)
+                onContextRequested: root.contextRequested(tab)
                 onRenameRequested: root.renameRequested(index)
-                onDragRequested: (hotSpot, scenePosition) => dragHelper.start(tabButton, session, hotSpot, scenePosition)
+                onDragRequested: (hotSpot, scenePosition) => dragHelper.start(tabButton, tab, hotSpot, scenePosition)
                 onDragMoved: scenePosition => dragHelper.move(scenePosition)
                 onDragReleased: accepted => dragHelper.release(tabButton, accepted)
                 onNavigationRequested: key => tabBar.navigateKey(key)
@@ -353,11 +377,33 @@ RowLayout {
             parent: root.view
             anchors.fill: parent
             z: 2
-            keys: ["application/x-kwi-terminal-tab"]
+            keys: ["application/x-kwi-terminal-tab", "application/x-kwi-terminal-pane"]
 
             readonly property real pointerX: dragHelper.local ? dragHelper.pointerPosition.x : drag.x
             readonly property bool reordering: containsDrag || dragHelper.local
             readonly property int insertionIndex: insertionAt(pointerX)
+            readonly property TerminalTab hoveredTab: {
+                if (!containsDrag)
+                    return null;
+
+                const x = drag.x + root.view.contentX;
+
+                for (let index = 0; index < root.count; ++index) {
+                    const button = tabBar.itemAt(index) as TerminalTabButton;
+
+                    if (button && x >= button.x && x < button.x + button.width)
+                        return button.tab;
+                }
+
+                return null;
+            }
+
+            onHoveredTabChanged: {
+                transferHoverTimer.stop();
+
+                if (hoveredTab && hoveredTab !== root.sessions.currentTab)
+                    transferHoverTimer.start();
+            }
 
             function insertionAt(position: real): int {
                 for (let index = 0; index < root.count; ++index) {
@@ -385,13 +431,16 @@ RowLayout {
             readonly property int scrollDirection: !reordering || !root.overflowing ? 0 : pointerX < Kirigami.Units.gridUnit ? -1 : pointerX > width - Kirigami.Units.gridUnit ? 1 : 0
 
             onEntered: event => {
-                event.accepted = root.dragController !== null && root.dragController.acceptsTabDrag(event.getDataAsString("application/x-kwi-terminal-tab"));
+                const token = event.getDataAsString(event.formats.includes("application/x-kwi-terminal-pane") ? "application/x-kwi-terminal-pane" : "application/x-kwi-terminal-tab");
+                event.accepted = root.dragController !== null && root.dragController.acceptsDrag(token);
             }
 
             onDropped: event => {
                 event.accepted = false;
 
-                if (root.dragController !== null && root.dragController.dropTab(event.getDataAsString("application/x-kwi-terminal-tab"), root.sessions, insertionAt(event.x)))
+                const token = event.getDataAsString(event.formats.includes("application/x-kwi-terminal-pane") ? "application/x-kwi-terminal-pane" : "application/x-kwi-terminal-tab");
+
+                if (root.dragController !== null && root.dragController.dropTab(token, root.sessions, insertionAt(event.x)))
                     event.accept(Qt.MoveAction);
             }
 
@@ -403,6 +452,19 @@ RowLayout {
                 width: Kirigami.Units.smallSpacing / 2
                 height: Math.max(0, parent.height - 2 * y)
                 color: Kirigami.Theme.highlightColor
+            }
+
+            Timer {
+                id: transferHoverTimer
+
+                interval: 800 // Matches the file/text tab hover delay above.
+
+                onTriggered: {
+                    const index = root.sessions.indexOfTab(tabDrop.hoveredTab);
+
+                    if (index >= 0)
+                        root.activated(index);
+                }
             }
 
             Timer {

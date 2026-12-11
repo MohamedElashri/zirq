@@ -36,8 +36,6 @@ void recordMacTestProcess()
 
 bool activateMacTestWindow(QWindow *window, int timeout)
 {
-    if (!QTest::qWaitForWindowExposed(window, timeout))
-        return false;
     const QString activationPath = qEnvironmentVariable("KWI_GUI_TEST_ACTIVATION_FILE");
     if (!activationPath.isEmpty()) {
         static qint64 sequence{0};
@@ -63,15 +61,19 @@ bool activateMacTestWindow(QWindow *window, int timeout)
             }
             QTest::qWait(10);
         }
-        if (!acknowledged)
+        if (!acknowledged) {
+            qWarning() << "GUI test application activation was not acknowledged" << token;
             return false;
+        }
     }
     activateMacTestApplication();
     window->raise();
     window->requestActivate();
     if (qEnvironmentVariableIsSet("KWI_GUI_FOCUS_DIAGNOSTIC"))
         timeout = 60000;
-    const bool active = QTest::qWaitForWindowActive(window, timeout);
+    // A window can stay occluded behind another application after a native
+    // sheet closes. Restore foreground ownership before waiting for exposure.
+    const bool active = QTest::qWaitForWindowExposed(window, timeout) && QTest::qWaitForWindowActive(window, timeout);
     if (!active) {
         qWarning() << "Native focus state" << macTestFocusState(window);
         qWarning() << "GUI focus failure" << "application state" << QGuiApplication::applicationState() << "target" << window << "focus"

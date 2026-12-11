@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 
 #include "MacGuiTestSupport.h"
-#include "SessionModel.h"
+#include "TabModel.h"
+#include "TerminalTab.h"
 #include "TerminalSession.h"
 #include "TerminalView.h"
 #include "WindowManager.h"
@@ -156,7 +157,7 @@ class MacInteractionTest : public QObject
         if (!m_window || !activateMacTestWindow(m_window))
             return false;
         m_session = m_windows->sessions(m_window)->currentSession();
-        m_view = m_window->findChild<Kwi::TerminalView *>();
+        m_view = m_window->property("terminal").value<Kwi::TerminalView *>();
         if (!m_view)
             return false;
         m_view->forceActiveFocus();
@@ -383,14 +384,14 @@ private Q_SLOTS:
         Kwi::LaunchRequest request;
         request.command = QStringList{QStringLiteral("/bin/sleep"), QStringLiteral("60")};
         request.contextDirectory = m_directory.path();
-        QVERIFY(model->launchSession(request));
+        QVERIFY(model->launchTab(request));
         QPointer<Kwi::TerminalSession> second = model->currentSession();
-        QVERIFY(model->launchSession(request));
+        QVERIFY(model->launchTab(request));
         QPointer<Kwi::TerminalSession> third = model->currentSession();
         model->setCurrentIndex(0);
-        QTRY_COMPARE(m_view->session(), m_session);
+        QTRY_COMPARE(m_window->property("terminal").value<Kwi::TerminalView *>(), m_view);
         QTRY_COMPARE(m_view->selectedText(), selected);
-        QVERIFY(model->launchSession(request));
+        QVERIFY(model->launchTab(request));
         QPointer<Kwi::TerminalSession> inserted = model->currentSession();
         QCOMPARE(model->indexOf(inserted), 1);
         QCOMPARE(model->indexOf(second), 2);
@@ -399,7 +400,7 @@ private Q_SLOTS:
         QTRY_COMPARE(m_view->selectedText(), selected);
         model->setCurrentIndex(model->indexOf(inserted));
         model->setCurrentIndex(model->indexOf(third));
-        model->closeSession(model->indexOf(third));
+        model->closeTab(model->indexOf(third));
         QTRY_COMPARE(model->count(), 3);
         QTRY_COMPARE(model->currentSession(), inserted.data());
         model->setCurrentIndex(model->indexOf(m_session));
@@ -408,7 +409,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!m_view->isSearchBusy());
         auto *bar = m_window->findChild<QQuickItem *>(QStringLiteral("terminalSearchBar"));
         QVERIFY(bar);
-        m_window->setProperty("findVisible", true);
+        QVERIFY(QMetaObject::invokeMethod(m_window, "showFind"));
         QTRY_VERIFY(bar->isVisible());
         QTRY_VERIFY(bar->mapToScene(QPointF(0, bar->height())).y() <= m_view->mapToScene(QPointF()).y() + 1);
     }
@@ -462,7 +463,7 @@ private Q_SLOTS:
             Kwi::LaunchRequest request;
             request.command = QStringList{QStringLiteral("/bin/sleep"), QStringLiteral("60")};
             request.contextDirectory = m_directory.path();
-            QVERIFY(model->launchSession(request, {}, false, title));
+            QVERIFY(model->launchTab(request, {}, false, title));
         }
         model->setCurrentIndex(0);
         QTest::qWait(300);
@@ -599,8 +600,15 @@ private Q_SLOTS:
             QStringList combos;
             QStringList spins;
             if (module == QLatin1String("appearance")) {
-                checkboxes = {QStringLiteral("systemFontSetting"), QStringLiteral("backgroundBlurSetting"), QStringLiteral("showTabStatusIconsSetting")};
-                combos = {QStringLiteral("fontFamilySetting"), QStringLiteral("colorSchemeSelector"), QStringLiteral("tabBarPositionSetting")};
+                checkboxes = {QStringLiteral("systemFontSetting"),
+                              QStringLiteral("backgroundBlurSetting"),
+                              QStringLiteral("showTabStatusIconsSetting"),
+                              QStringLiteral("showScrollBarSetting"),
+                              QStringLiteral("showPaneHeadersSetting")};
+                combos = {QStringLiteral("fontFamilySetting"),
+                          QStringLiteral("colorSchemeSelector"),
+                          QStringLiteral("tabBarPositionSetting"),
+                          QStringLiteral("boldTextStyleSetting")};
                 spins = {QStringLiteral("fontSizeSetting")};
             } else if (module == QLatin1String("behavior")) {
                 checkboxes = {QStringLiteral("confirmCloseRunningSetting"),
@@ -914,7 +922,8 @@ private Q_SLOTS:
             QVERIFY(closePopup(name));
         }
         auto *tabMenu = object(QStringLiteral("tabContextMenu"));
-        QVERIFY(tabMenu && tabMenu->setProperty("targetSession", QVariant::fromValue(m_session)));
+        auto *tab = m_windows->sessions(m_window)->tabForSession(m_session);
+        QVERIFY(tabMenu && tabMenu->setProperty("targetTab", QVariant::fromValue(tab)));
         QVERIFY(measureOption(QStringLiteral("tab-context/open"), [&] {
             return call(tabMenu, "open");
         }));
@@ -1110,7 +1119,7 @@ private Q_SLOTS:
             QTRY_COMPARE(model->currentIndex(), n);
         }
         while (model->count() > 2)
-            model->closeSession(model->count() - 1);
+            model->closeTab(model->count() - 1);
         QVERIFY(measureOption(QStringLiteral("detachTabAction"), [&] {
             return trigger(QStringLiteral("detachTabAction"));
         }));

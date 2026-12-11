@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Eike Hein <hein@kde.org>
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 
 #include "Frame.h"
 #include "ProcessTestSupport.h"
@@ -170,7 +170,6 @@ private Q_SLOTS:
     void modifiedArrowsReachChild();
     void selectionKeepsShiftArrows();
     void confirmsAndSanitizesPaste();
-    void reportsMouseAndHover();
     void reportsMouseTrackingModes_data();
     void reportsMouseTrackingModes();
     void alternateScrollHonorsMode();
@@ -385,7 +384,7 @@ void TerminalInputTest::confirmsAndSanitizesPaste()
     InputFixture fixture;
     QVERIFY(fixture.start());
     fixture.session.feed("\x1b[?2004h");
-    const QString paste = QStringLiteral("one\r\ntwo\x1b[201~\x03\x7f\t") + QChar(0x85);
+    const QString paste = QStringLiteral("one\r\ntwo\x1b[201~\x03\x7f\t\u202eשלום👩‍💻") + QChar(0x85);
     QGuiApplication::clipboard()->setText(paste);
     QSignalSpy requested{&fixture.view, &TerminalView::multilinePasteRequested};
     fixture.view.paste();
@@ -393,22 +392,7 @@ void TerminalInputTest::confirmsAndSanitizesPaste()
     QVERIFY(fixture.captured().isEmpty());
     QCOMPARE(requested.first().at(0).value<Kwi::Session *>(), &fixture.session);
     fixture.session.pasteApprovedText(requested.first().at(1).toString());
-    QTRY_COMPARE(fixture.captured(), QByteArray("\x1b[200~one\rtwo[201~\t\x1b[201~"));
-}
-
-// Mouse presses, releases and hover movement include cell coordinates and modifiers in terminal reports.
-void TerminalInputTest::reportsMouseAndHover()
-{
-    InputFixture fixture;
-    QVERIFY(fixture.start());
-    QTest::mouseMove(&fixture.window, fixture.position(1.5, 0.5).toPoint());
-    fixture.session.feed("\x1b[?1003h\x1b[?1006h");
-    QMouseEvent press{QEvent::MouseButtonPress, fixture.position(), fixture.position(), Qt::LeftButton, Qt::LeftButton, Qt::ControlModifier};
-    QCoreApplication::sendEvent(&fixture.view, &press);
-    QMouseEvent release{QEvent::MouseButtonRelease, fixture.position(), fixture.position(), Qt::LeftButton, Qt::NoButton, Qt::ControlModifier};
-    QCoreApplication::sendEvent(&fixture.view, &release);
-    QTest::mouseMove(&fixture.window, fixture.position().toPoint());
-    QTRY_COMPARE(fixture.captured(), QByteArray("\x1b[<16;1;1M\x1b[<16;1;1m\x1b[<35;1;1M"));
+    QTRY_COMPARE(fixture.captured(), QByteArray("\x1b[200~one\rtwo[201~\t") + QStringLiteral("\u202eשלום👩‍💻").toUtf8() + QByteArray("\x1b[201~"));
 }
 
 void TerminalInputTest::reportsMouseTrackingModes_data()
