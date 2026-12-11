@@ -238,7 +238,7 @@ private Q_SLOTS:
         QVERIFY(model);
         auto *session = model->currentSession();
         QVERIFY(session);
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(view);
         view->setCursorBlinking(false);
         QVERIFY(session->sendInput(QStringLiteral("printf 'KWI_UI_%s\\n' READY\n")));
@@ -253,7 +253,7 @@ private Q_SLOTS:
         QVERIFY(windows.launch(background));
         auto *producer = model->currentSession();
         model->setCurrentIndex(0);
-        QTRY_VERIFY_WITH_TIMEOUT(view->session() == session, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(window->property("terminal").value<Kwi::TerminalView *>(), view, 5000);
         QVERIFY(inputEcho(window, view, session, QStringLiteral("another tab producing 64MiB ASCII")));
         QVERIFY(awaitGui(
             [&] {
@@ -329,7 +329,7 @@ private Q_SLOTS:
         QVERIFY(window);
         QVERIFY(QTest::qWaitForWindowExposed(window, 10000));
         auto *model = windows.sessions(window);
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(view);
         view->setCursorBlinking(false);
         QJsonArray samples;
@@ -408,7 +408,7 @@ private Q_SLOTS:
             30000));
         const auto feedMs = elapsed.elapsed();
         QVERIFY(session->historyText().contains(QLatin1String("KWI_HISTORY_099999")));
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(view);
         elapsed.restart();
         view->find(QStringLiteral("KWI_HISTORY_099999"));

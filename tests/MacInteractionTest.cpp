@@ -157,7 +157,7 @@ class MacInteractionTest : public QObject
         if (!m_window || !activateMacTestWindow(m_window))
             return false;
         m_session = m_windows->sessions(m_window)->currentSession();
-        m_view = m_window->findChild<Kwi::TerminalView *>();
+        m_view = m_window->property("terminal").value<Kwi::TerminalView *>();
         if (!m_view)
             return false;
         m_view->forceActiveFocus();
@@ -389,7 +389,7 @@ private Q_SLOTS:
         QVERIFY(model->launchTab(request));
         QPointer<Kwi::TerminalSession> third = model->currentSession();
         model->setCurrentIndex(0);
-        QTRY_COMPARE(m_view->session(), m_session);
+        QTRY_COMPARE(m_window->property("terminal").value<Kwi::TerminalView *>(), m_view);
         QTRY_COMPARE(m_view->selectedText(), selected);
         QVERIFY(model->launchTab(request));
         QPointer<Kwi::TerminalSession> inserted = model->currentSession();
@@ -409,7 +409,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!m_view->isSearchBusy());
         auto *bar = m_window->findChild<QQuickItem *>(QStringLiteral("terminalSearchBar"));
         QVERIFY(bar);
-        m_window->setProperty("findVisible", true);
+        QVERIFY(QMetaObject::invokeMethod(m_window, "showFind"));
         QTRY_VERIFY(bar->isVisible());
         QTRY_VERIFY(bar->mapToScene(QPointF(0, bar->height())).y() <= m_view->mapToScene(QPointF()).y() + 1);
     }
@@ -600,8 +600,15 @@ private Q_SLOTS:
             QStringList combos;
             QStringList spins;
             if (module == QLatin1String("appearance")) {
-                checkboxes = {QStringLiteral("systemFontSetting"), QStringLiteral("backgroundBlurSetting"), QStringLiteral("showTabStatusIconsSetting")};
-                combos = {QStringLiteral("fontFamilySetting"), QStringLiteral("colorSchemeSelector"), QStringLiteral("tabBarPositionSetting")};
+                checkboxes = {QStringLiteral("systemFontSetting"),
+                              QStringLiteral("backgroundBlurSetting"),
+                              QStringLiteral("showTabStatusIconsSetting"),
+                              QStringLiteral("showScrollBarSetting"),
+                              QStringLiteral("showPaneHeadersSetting")};
+                combos = {QStringLiteral("fontFamilySetting"),
+                          QStringLiteral("colorSchemeSelector"),
+                          QStringLiteral("tabBarPositionSetting"),
+                          QStringLiteral("boldTextStyleSetting")};
                 spins = {QStringLiteral("fontSizeSetting")};
             } else if (module == QLatin1String("behavior")) {
                 checkboxes = {QStringLiteral("confirmCloseRunningSetting"),

@@ -580,8 +580,12 @@ void WindowManagerTest::splitLaunchOptions()
                        QStringList{
                            QStringLiteral("/bin/sh"),
                            QStringLiteral("-c"),
-                           QStringLiteral(
-                               "printf 'ID=%s\\nDIRECTORY=%s\\nPRESET=%s\\nEND\\n' \"$KWI_SESSION_ID\" \"$PWD\" \"$KWI_SPLIT_RECIPE\"; read -r ack; exit 9")},
+                           // Compare directory identity even when $PWD uses a macOS /private alias.
+                           QStringLiteral("if [ . -ef \"$1\" ]; then directory=ok; else directory=wrong; fi; "
+                                          "printf 'ID=%s\\nDIRECTORY=%s\\nPRESET=%s\\nEND\\n' \"$KWI_SESSION_ID\" \"$directory\" \"$KWI_SPLIT_RECIPE\"; "
+                                          "read -r ack; exit 9"),
+                           QStringLiteral("split-test"),
+                           directory.path()},
                    .directory = directory.path()},
         .presetName = explicitPreset ? QStringLiteral("Split task") : QString{},
         .splitEdge = Qt::RightEdge,
@@ -599,7 +603,7 @@ void WindowManagerTest::splitLaunchOptions()
     QCOMPARE(model->currentTab()->paneCount(), 2);
     QVERIFY(created->id() != target->id());
     QVERIFY(created->historyText().contains(QStringLiteral("ID=%1\n").arg(created->id().toString(QUuid::WithoutBraces))));
-    QVERIFY(created->historyText().contains(QStringLiteral("DIRECTORY=%1\n").arg(directory.path())));
+    QVERIFY(created->historyText().contains(QStringLiteral("DIRECTORY=ok\n")));
     QVERIFY(created->historyText().contains(explicitPreset ? QStringLiteral("PRESET=named") : QStringLiteral("PRESET=\n")));
     QCOMPARE(created->currentPresetName(), explicitPreset ? QStringLiteral("Split task") : target->currentPresetName());
     QCOMPARE(fixture.manager.launch({.splitEdge = Qt::BottomEdge, .targetId = created->id()}), window);

@@ -236,7 +236,7 @@ class MacPerformanceTest : public QObject
             qWarning() << "Performance display conditions:" << window->effectiveDevicePixelRatio() << window->screen()->logicalDotsPerInch();
             return false;
         }
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         if (!view)
             return false;
         for (int i{0}; i < 8; ++i) {
@@ -320,7 +320,7 @@ private Q_SLOTS:
             command(driver(directory.path(), {QStringLiteral("--glyphs"), QStringLiteral("--workload"), QStringLiteral(KWI_TEST_WORKLOADS "/unicode.txt")})));
         QVERIFY(window && activateMacTestWindow(window, 10000));
         auto *session = windows.sessions(window)->currentSession();
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(!window->property("tabBarVisible").toBool());
         QVERIFY(view && fit(window, session, 220, 60));
         view->forceActiveFocus();
@@ -682,7 +682,7 @@ private Q_SLOTS:
         };
         auto *model = windows.sessions(window);
         auto *session = model->currentSession();
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(view && fit(window, session, columns, rows));
         QVERIFY(awaitGui(
             [&] {
@@ -1113,7 +1113,7 @@ private Q_SLOTS:
         auto *window = windows.launch(options);
         QVERIFY(window && activateMacTestWindow(window, 10000));
         auto *session = windows.sessions(window)->currentSession();
-        auto *view = window->findChild<Kwi::TerminalView *>();
+        auto *view = window->property("terminal").value<Kwi::TerminalView *>();
         QVERIFY(view && fit(window, session, 120, 40));
         QVERIFY(awaitGui(
             [&] {
