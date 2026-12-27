@@ -41,6 +41,7 @@ public:
 private Q_SLOTS:
     void fileLinks_data();
     void fileLinks();
+    void bidirectionalHyperlink();
 };
 
 // File links resolve to the expected paths.
@@ -67,6 +68,7 @@ void TerminalLinksTest::fileLinks_data()
     QTest::newRow("missing-absolute-location") << QStringLiteral("missing.cpp") << QStringLiteral("%1:12:3") << false << true << true;
     QTest::newRow("quoted-absolute-file") << QStringLiteral("missing file.cpp") << QStringLiteral("\"%1\"") << false << true << true;
     QTest::newRow("absolute-without-cwd") << QStringLiteral("missing.cpp") << QStringLiteral("%1") << false << true << false;
+    QTest::newRow("after-prompt") << QStringLiteral("missing.cpp") << QStringLiteral("\x1b]133;A\x07$\x1b]133;B\x07%1") << false << true << true;
     QTest::newRow("ascii-art") << QStringLiteral(":cccccccccccccc;MMM.;cccccccccccccccc:") << QStringLiteral("%1") << false << false << true;
 }
 
@@ -129,6 +131,42 @@ void TerminalLinksTest::fileLinks()
     if (!expected.isEmpty()) {
         QCOMPARE(activated.first().first().toUrl(), expected);
     }
+}
+
+void TerminalLinksTest::bidirectionalHyperlink()
+{
+    Session session;
+    QQuickWindow window;
+    TerminalView view{window.contentItem()};
+    window.resize(800, 300);
+    view.setSize(QSizeF(window.size()));
+    view.setBidirectionalText(true);
+    view.setSession(&session);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+    session.feed(QStringLiteral("abc \033]8;;https://example.test\033\\שלום\033]8;;\033\\ עולם\033[H").toUtf8());
+    QVERIFY(QQuickTest::qWaitForPolish(&view));
+    const QRectF cell{view.inputMethodQuery(Qt::ImCursorRectangle).toRectF()};
+    const auto position = [&cell](int column) {
+        return (cell.topLeft() + QPointF((column + 0.5) * cell.width(), cell.height() / 2)).toPoint();
+    };
+
+    const QUrl expected{QStringLiteral("https://example.test")};
+    const auto links = view.links();
+    QCOMPARE(links.size(), 1);
+    QCOMPARE(links.first().toMap().value(QStringLiteral("url")).toUrl(), expected);
+
+    // Both words form one RTL run. The first logical word is on the right.
+    for (const int column : {5, 10}) {
+        const QPointF point{position(column)};
+        QHoverEvent hover{QEvent::HoverMove, point, point, point, Qt::ControlModifier};
+        QCoreApplication::sendEvent(&view, &hover);
+        QCOMPARE(view.hoveredLink(), column == 10 ? expected : QUrl());
+    }
+
+    QTest::mouseDClick(&window, Qt::LeftButton, Qt::NoModifier, position(10));
+    QTRY_COMPARE(view.selectedText(), QStringLiteral("שלום"));
 }
 
 int main(int argc, char **argv)

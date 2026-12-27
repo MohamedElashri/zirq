@@ -38,6 +38,18 @@ AC.ActionCollectionManager {
         AC.ActionData { name: "tab_9"; text: KI18n.i18nc("@action", "Switch to Tab %1", 9); icon.name: "tab"; defaultShortcut: definitions.macOS ? "Ctrl+9" : "Alt+9" }
     }
 
+    component PresetAction: AC.ActionCollection {
+        id: preset
+
+        required property string presetId
+        required property string label
+
+        name: "org.kde.kwi.presets." + presetId
+        text: KI18n.i18nc("@title:group", "Presets")
+
+        AC.ActionData { name: "new_tab_with_preset"; text: preset.label.replace(/&/g, "&&"); icon.name: "utilities-terminal" }
+    }
+
     AC.ActionCollection {
         name: "org.kde.kwi.panes"
         text: KI18n.i18nc("@title:group", "Panes")
@@ -96,7 +108,7 @@ AC.ActionCollectionManager {
         text: KI18n.i18nc("@title:group", "Application")
 
         AC.ActionData { name: "fullscreen"; text: KI18n.i18nc("@action", "Full Screen"); icon.name: "view-fullscreen"; defaultShortcut: definitions.macOS ? "Ctrl+Meta+F" : "Ctrl+Shift+F11" }
-        AC.StandardActionData { standardAction: AC.StandardActionData.ZoomIn }
+        AC.StandardActionData { standardAction: AC.StandardActionData.ZoomIn; defaultAlternateShortcut: "Ctrl+=" }
         AC.StandardActionData { standardAction: AC.StandardActionData.ZoomOut }
         AC.ActionData { name: "reset_zoom"; text: KI18n.i18nc("@action", "Reset Zoom"); icon.name: "zoom-original"; defaultShortcut: "Ctrl+0" }
         AC.ActionData { name: "settings"; text: KI18n.i18nc("@action", "Configure %1…", Qt.application.displayName); icon.name: "settings-configure"; defaultShortcut: definitions.macOS ? "Ctrl+," : "Ctrl+Shift+," }

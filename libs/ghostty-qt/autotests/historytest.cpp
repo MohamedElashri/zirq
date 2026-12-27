@@ -32,6 +32,11 @@ void HistoryTest::readsRetainedText_data()
     QTest::addColumn<QByteArray>("inputLine");
     QTest::addColumn<QByteArray>("textLine");
     QTest::newRow("plain") << QByteArray("line of text\r\n") << QByteArray("line of text\n");
+    const QByteArray prefix(78, 'x');
+    QTest::newRow("wrapped-spaces") << QByteArray(prefix + "   text  \r\n") << QByteArray(prefix + "   text\n");
+    QTest::newRow("wrapped-wide") << QByteArray(prefix + " 界\r\n") << QByteArray(prefix + " 界\n");
+    const QByteArray bidi = QStringLiteral("\u2067שלום العربية 123\u2069").toUtf8();
+    QTest::newRow("wrapped-bidi") << QByteArray(prefix + "   " + bidi + "  \r\n") << QByteArray(prefix + "   " + bidi + "\n");
     QTest::newRow("unicode-and-color") << QByteArray("\x1b[31mline 界é\x1b[0m\r\n") << QByteArray("line 界é\n");
 }
 

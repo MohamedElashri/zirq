@@ -112,7 +112,7 @@ TerminalPresets::TerminalPresets(TerminalSettings *settings, QObject *parent)
 
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, &TerminalPresets::refresh);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &TerminalPresets::refresh);
-    connect(settings, &TerminalSettings::defaultPresetChanged, this, &TerminalPresets::changed);
+    connect(settings, &TerminalSettings::defaultPresetChanged, this, &TerminalPresets::defaultPresetNameChanged);
 
     refresh();
 }
@@ -165,8 +165,6 @@ QStringList TerminalPresets::names() const
 QVariantList TerminalPresets::entries() const
 {
     QVariantList result{};
-    const QString defaultName{defaultPresetName()};
-
     result.reserve(m_presets.size());
 
     for (const auto &entry : m_presets) {
@@ -175,8 +173,7 @@ QVariantList TerminalPresets::entries() const
                                   {QStringLiteral("label"),
                                    entry.id == m_settings->defaultDefaultPresetValue() ? i18nc("@item:inlistbox terminal preset", "System Shell") : entry.name},
                                   {QStringLiteral("path"), entry.path},
-                                  {QStringLiteral("editable"), entry.editable},
-                                  {QStringLiteral("isDefault"), entry.name == defaultName}});
+                                  {QStringLiteral("editable"), entry.editable}});
     }
 
     return result;
@@ -257,6 +254,7 @@ void TerminalPresets::refresh()
         return QString::localeAwareCompare(left.name, right.name) < 0;
     });
 
+    const auto previousDefault = defaultPresetName();
     m_presets = std::move(presets);
 
     const auto registered = m_watcher->directories() + m_watcher->files();
@@ -269,6 +267,10 @@ void TerminalPresets::refresh()
         m_watcher->addPaths(missing);
 
     Q_EMIT changed();
+
+    if (defaultPresetName() != previousDefault) {
+        Q_EMIT defaultPresetNameChanged();
+    }
 }
 
 bool TerminalPresets::savePreset(const QString &name, const LaunchSettings &launch)

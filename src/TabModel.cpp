@@ -51,6 +51,7 @@ TabModel::TabModel(TerminalSettings *settings, TerminalPresets *presets, QObject
     , m_presets{presets}
 {
     connect(this, &TabModel::currentSessionChanged, this, &TabModel::clearVisibleUnreadOutput);
+    connect(this, &TabModel::currentIndexChanged, this, &TabModel::currentTabStatusChanged);
 }
 
 int TabModel::rowCount(const QModelIndex &parent) const
@@ -213,6 +214,12 @@ void TabModel::adoptTab(TerminalTab *tab, int index)
     connect(tab, &TerminalTab::currentSessionChanged, this, [this, tab] {
         if (tab == currentTab()) {
             Q_EMIT currentSessionChanged();
+        }
+    });
+
+    connect(tab, &TerminalTab::statusChanged, this, [this, tab] {
+        if (tab == currentTab()) {
+            Q_EMIT currentTabStatusChanged();
         }
     });
 
@@ -495,7 +502,11 @@ void TabModel::requestCloseConfirmation(CloseScope scope, TerminalSession *sessi
     auto *tab = tabForSession(session);
     m_pendingClose = CloseRequest{m_closeRequestSerial, scope, session, tab};
 
-    Q_EMIT closeConfirmationRequested(m_pendingClose->id, scope, scope == CloseScope::Tab && tab ? tab->title() : session ? session->title() : QString());
+    if (tab && (scope == CloseScope::Tab || tab->paneCount() == 1)) {
+        Q_EMIT closeConfirmationRequested(m_pendingClose->id, CloseScope::Tab, tab->title());
+    } else {
+        Q_EMIT closeConfirmationRequested(m_pendingClose->id, scope, session ? session->title() : QString());
+    }
 }
 
 QList<QPointer<TerminalSession>> TabModel::sessionSnapshot() const

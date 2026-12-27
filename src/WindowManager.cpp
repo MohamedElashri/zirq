@@ -148,6 +148,8 @@ WindowManager::WindowManager(TerminalSettings *settings, TerminalPresets *preset
             actions.append(action);
         }
     }
+    connect(presets, &TerminalPresets::changed, this, &WindowManager::updatePresetActions);
+    updatePresetActions();
 #ifdef Q_OS_MACOS
     QCoreApplication::instance()->installEventFilter(this);
 #endif
@@ -185,6 +187,47 @@ WindowManager::~WindowManager()
 
     qDeleteAll(m_paneContents);
     m_paneContents.clear();
+}
+
+void WindowManager::updatePresetActions()
+{
+    // Use the preset ID in the collection name so saved shortcuts survive a rename.
+    // Reuse the action because Kirigami tracks unsaved edits by ActionData pointer.
+    QQmlComponent component{m_engine.get(), QStringLiteral("org.kde.kwi"), QStringLiteral("ActionDefinitions.PresetAction")};
+    const auto entries = m_presets->entries();
+    QHash<QString, QObject *> actions;
+    bool changed{false};
+
+    for (const auto &entry : entries) {
+        const auto preset = entry.toMap();
+        const auto id = preset.value(QStringLiteral("id")).toString();
+        const auto label = preset.value(QStringLiteral("label")).toString();
+        auto *action = m_presetActions.take(id);
+
+        if (!action) {
+            action = component.createWithInitialProperties({{QStringLiteral("presetId"), id}, {QStringLiteral("label"), label}});
+
+            if (!action) {
+                qFatal("Could not initialize preset action: %s", qPrintable(component.errorString()));
+            }
+
+            action->setParent(m_engine.get());
+            changed = true;
+        } else if (action->property("label").toString() != label) {
+            action->setProperty("label", label);
+            changed = true;
+        }
+
+        actions.insert(id, action);
+    }
+
+    const bool removed{!m_presetActions.isEmpty()};
+    qDeleteAll(m_presetActions);
+    m_presetActions = std::move(actions);
+
+    if (changed || removed) {
+        Q_EMIT presetActionsChanged();
+    }
 }
 
 int WindowManager::count() const
@@ -598,15 +641,7 @@ WindowManager::WindowContext *WindowManager::createWindow()
         disposeWindow(context);
     });
 
-    connect(context->sessions, &TabModel::currentSessionChanged, this, &WindowManager::updateProgress);
-    connect(context->sessions, &TabModel::sessionAdded, context, [this, context](TerminalSession *session) {
-        connect(session, &TerminalSession::progressChanged, context, [this] {
-            updateProgress();
-        });
-    });
-    connect(context->sessions, &TabModel::sessionRemoved, context, [context](TerminalSession *session) {
-        disconnect(session, nullptr, context, nullptr);
-    });
+    connect(context->sessions, &TabModel::currentTabStatusChanged, this, &WindowManager::updateProgress);
 
     connect(context->sessions, &TabModel::newWindowRequested, this, [this](const QString &presetName, const QString &contextDirectory) {
         LaunchOptions options{};
@@ -700,9 +735,10 @@ void WindowManager::updateProgress()
         }
     }
 
-    const auto *session = model ? model->currentSession() : nullptr;
-    const auto state = session ? session->progressState() : Session::ProgressState::None;
-    const int percent = session ? session->progressPercent() : -1;
+    const auto *tab = model ? model->currentTab() : nullptr;
+    const auto *session = tab ? tab->statusSession() : nullptr;
+    const auto state = session ? session->displayProgressState() : Session::ProgressState::None;
+    const int percent = session ? session->displayProgressPercent() : -1;
     // The Unity launcher protocol cannot display indeterminate progress.
     const bool visible =
         session && !session->isFinished() && state != Session::ProgressState::None && state != Session::ProgressState::Indeterminate && percent >= 0;

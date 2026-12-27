@@ -265,12 +265,31 @@ private Q_SLOTS:
         QVERIFY(terminal.historyText().contains(QStringLiteral("A界é")));
     }
 
+    // Clearing a task also clears its subtasks.
+    void programStatusRecords()
+    {
+        Terminal terminal;
+        QSignalSpy replies{&terminal, &Terminal::writeRequested};
+        QVERIFY(terminal.feed("\033]7501;?\033\\"));
+        QCOMPARE(replies.size(), 1);
+        QVERIFY(replies.first().at(0).toByteArray().startsWith("\033]7501;?"));
+
+        QVERIFY(terminal.feed("\033]7501;state=working:id=build\a\033]7501;state=blocked:id=build/test\a"));
+        QVERIFY(terminal.feed("\033]7501;state=done:id=build2\a\033]7501;state=idle\a"));
+        QCOMPARE(terminal.programStatuses().size(), 4);
+        QVERIFY(terminal.feed("\033]7501;state=clear:id=build\a"));
+        QCOMPARE(terminal.programStatuses().size(), 2);
+        QCOMPARE(terminal.programStatuses().first().id, QStringLiteral("build2"));
+        QVERIFY(terminal.feed("\033]7501;state=clear\a"));
+        QVERIFY(terminal.programStatuses().isEmpty());
+    }
+
     // Application color overrides survive palette updates until their reset sequences restore the configured colors.
     void colorsAndDecorations()
     {
         Terminal terminal{12, 4};
         terminal.setColors(QColor(0xaa, 0xbb, 0xcc), QColor(0x11, 0x22, 0x33), {});
-        terminal.setDecorations(QColor(0, 255, 0), Qt::white, Qt::blue);
+        terminal.setDecorations(QColor(0, 255, 0), QColor(0, 0, 255), Qt::white, Qt::blue);
         terminal.feed("\x1b]10;#123456\x1b\\\x1b]11;#654321\x1b\\\x1b]12;#102030\x1b\\");
         terminal.setColors(QColor(0xaa, 0xbb, 0xcc), QColor(0x11, 0x22, 0x33), {});
         Frame frame;
@@ -278,6 +297,7 @@ private Q_SLOTS:
         QCOMPARE(frame.foreground, QColor(0x12, 0x34, 0x56));
         QCOMPARE(frame.background, QColor(0x65, 0x43, 0x21));
         QCOMPARE(frame.cursorColor, QColor(0x10, 0x20, 0x30));
+        QCOMPARE(frame.cursorTextColor, QColor(0, 0, 255));
         terminal.feed("\x1b]110\x1b\\\x1b]111\x1b\\\x1b]112\x1b\\\x1b[7;4:3;58:2::1:2:3mA");
         QVERIFY(terminal.snapshot(frame));
         QCOMPARE(frame.foreground, QColor(0xaa, 0xbb, 0xcc));
@@ -307,6 +327,63 @@ private Q_SLOTS:
         QCOMPARE(tail.underline, lead.underline);
         QCOMPARE(tail.flags, lead.flags);
         QCOMPARE(tail.defaultBackground, lead.defaultBackground);
+    }
+
+    // Repeated clicks alternate between selecting a word and a line.
+    void repeatedClicks()
+    {
+        Terminal terminal{48, 3};
+        terminal.feed("\x1b]133;A\x07$ \x1b]133;B\x07ip 12:34:56:78:9a:bc 2001:db8::1");
+        const QPoint address{8, 0};
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Press, address));
+
+        for (int click = 2; click <= 6; ++click) {
+            QVERIFY(gesture(terminal, SelectionEvent::Type::Release, address));
+            QVERIFY(gesture(terminal, SelectionEvent::Type::Press, address));
+            QCOMPARE(terminal.selectionText(), click % 2 ? QStringLiteral("ip 12:34:56:78:9a:bc 2001:db8::1") : QStringLiteral("12:34:56:78:9a:bc"));
+        }
+
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {27, 0}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("12:34:56:78:9a:bc 2001:db8::1"));
+
+        terminal.feed("\r\nkey: 2001:db8::");
+        QVERIFY(clickSelection(terminal, {1, 1}, 2));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("key"));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {1, 1}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("key"));
+        QVERIFY(clickSelection(terminal, {3, 1}, 2));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("key:"));
+        QVERIFY(clickSelection(terminal, {6, 1}, 2));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("2001:db8::"));
+    }
+
+    // Dragging a word selection treats runs of identical punctuation as words.
+    void wordDragPunctuation()
+    {
+        Terminal terminal{32, 2};
+        terminal.feed("left !!!$$ user@ right");
+        QVERIFY(clickSelection(terminal, {6, 0}, 2));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("!!!"));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {9, 0}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("!!!$$"));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {12, 0}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("!!!$$ user"));
+        QVERIFY(clickSelection(terminal, {8, 0}, 2));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("$$"));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {2, 0}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("left !!!$$"));
+    }
+
+    // Dragging across a blank line keeps the selection anchored to the first word.
+    void wordDragAcrossBlankLines()
+    {
+        Terminal terminal{16, 3};
+        terminal.feed("first\r\n\r\nlast");
+        QVERIFY(clickSelection(terminal, {1, 0}, 2));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {3, 1}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("first"));
+        QVERIFY(gesture(terminal, SelectionEvent::Type::Drag, {2, 2}));
+        QCOMPARE(terminal.selectionText(), QStringLiteral("first\n\nlast"));
     }
 
     // Word and line drags retain their anchors through scrolling and reflow, and reset clears the selection.
@@ -834,7 +911,7 @@ private Q_SLOTS:
         QCOMPARE(frame.rows[0][1].foreground, frame.rows[0][0].foreground);
         QVERIFY(frame.rows[0][1].flags & BoldFont);
         QVERIFY(frame.rows[0][2].foreground != frame.rows[0][1].foreground);
-        terminal.setDecorations(Qt::yellow, Qt::black, Qt::cyan);
+        terminal.setDecorations(Qt::yellow, QColor{}, Qt::black, Qt::cyan);
         terminal.feed("\x1b]17;#ff0000\x1b\\\x1b]19;#ffffff\x1b\\");
         QVERIFY(terminal.snapshot(frame));
         QCOMPARE(frame.selectionBackground, QColor(Qt::cyan));
