@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: CC0-1.0
 
 cask "zirq" do
-  version "0.3.6"
-  sha256 "b7ccbd9b2c6edddbcbf3baf6c36929135ece009ab229a3171ef9613bdcfd48d8"
+  version "0.4.0"
+  sha256 "7f29942c4511df936339e3d8fde459abc7f212f554c7785a88e245875d6da3df"
 
   url "https://github.com/MohamedElashri/zirq/releases/download/v#{version}/Zirq-arm64.zip"
   name "Zirq"
