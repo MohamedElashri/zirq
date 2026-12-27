@@ -17,11 +17,11 @@ from Utils import CraftHash
 class subinfo(info.infoclass):
     def setTargets(self):
         self.description = "Pinned Ghostty VT C library for Zirq"
-        self.targets["1.0.2"] = "https://release.files.ghostty.org/libghostty-vt/1.0.2/libghostty-vt-1.0.2.tar.gz"
-        self.archiveNames["1.0.2"] = "libghostty-vt-1.0.2.tar.gz"
-        self.targetInstSrc["1.0.2"] = "libghostty-vt-1.0.2"
-        self.targetDigests["1.0.2"] = (["1dcafa8a3357f3a6bbf4f2696e61de611400c5469518716793dfffd35f008b3e"], CraftHash.HashAlgorithm.SHA256)
-        self.defaultTarget = "1.0.2"
+        self.targets["1.1.0"] = "https://release.files.ghostty.org/libghostty-vt/1.1.0/libghostty-vt-1.1.0.tar.gz"
+        self.archiveNames["1.1.0"] = "libghostty-vt-1.1.0.tar.gz"
+        self.targetInstSrc["1.1.0"] = "libghostty-vt-1.1.0"
+        self.targetDigests["1.1.0"] = (["e6bc7f1299b57c74c61fbf8d8a05cc102974d0a848731dae568bb7a362eee570"], CraftHash.HashAlgorithm.SHA256)
+        self.defaultTarget = "1.1.0"
 
     def setDependencies(self):
         self.buildDependencies["virtual/base"] = None

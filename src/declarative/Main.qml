@@ -136,12 +136,27 @@ Kirigami.ApplicationWindow {
     readonly property TerminalTab currentTab: root.sessionModel.currentTab
     readonly property TerminalSession currentSession: currentTab ? currentTab.currentSession : null
 
-    function launchPreset(name: string): void {
-        if (root.sessionModel.newTabWithPreset(name)) {
-            root.focusTerminal();
+    Instantiator {
+        id: presetActions
 
-        } else {
-            root.showPassiveNotification(KI18n.i18nc("@info", "The terminal preset is no longer available."));
+        readonly property list<Kirigami.Action> actions: Array.from({length: count}, (_, index) => objectAt(index))
+
+        model: root.terminalPresets.entries
+
+        delegate: Kirigami.Action {
+            required property var modelData
+
+            objectName: "launchPreset_" + modelData.name
+            AC.ActionCollection.collection: "org.kde.kwi.presets." + modelData.id
+            AC.ActionCollection.action: "new_tab_with_preset"
+            enabled: root.terminalActionsEnabled
+
+            onTriggered: {
+                if (root.sessionModel.newTabWithPreset(modelData.name))
+                    root.focusTerminal();
+                else
+                    root.showPassiveNotification(KI18n.i18nc("@info", "The terminal preset is no longer available."));
+            }
         }
     }
 
@@ -151,17 +166,13 @@ Kirigami.ApplicationWindow {
         title: KI18n.i18nc("@title:menu", "New Tab with Preset")
 
         Instantiator {
-            model: root.terminalPresets.entries
+            model: presetActions.actions
 
             delegate: Controls.MenuItem {
-                required property var modelData
+                required property Kirigami.Action modelData
 
-                objectName: "launchPreset_" + modelData.name
-                text: modelData.label
-                icon.name: "utilities-terminal"
-                enabled: root.terminalActionsEnabled
-
-                onTriggered: root.launchPreset(modelData.name)
+                objectName: modelData.objectName
+                action: modelData
             }
 
             onObjectAdded: (index, object) => presetMenu.insertItem(index, object)
@@ -880,16 +891,12 @@ Kirigami.ApplicationWindow {
                     title: KI18n.i18nc("@title:menu", "New Tab with Preset")
 
                     Instantiator {
-                        model: root.terminalPresets.entries
+                        model: presetActions.actions
 
-                        delegate: Platform.MenuItem {
-                            required property var modelData
+                        delegate: NativeMenuItem {
+                            required property Kirigami.Action modelData
 
-                            text: modelData.label
-                            icon.name: "utilities-terminal"
-                            enabled: root.terminalActionsEnabled
-
-                            onTriggered: root.launchPreset(modelData.name)
+                            action: modelData
                         }
 
                         onObjectAdded: (index, object) => nativePresetsMenu.insertItem(index, object)
@@ -1082,6 +1089,7 @@ Kirigami.ApplicationWindow {
                 text: KI18n.i18nc("@title", "Keyboard")
                 icon.name: "input-keyboard"
                 page: () => Qt.createComponent("org.kde.kwi", "KeyboardSettings")
+                initialProperties: () => ({ windowManager: root.windowManager })
             }
         ]
     }
@@ -1149,6 +1157,18 @@ Kirigami.ApplicationWindow {
 
                 background: Rectangle {
                     color: Kirigami.Theme.backgroundColor
+                }
+
+                // Handle window moving from the toolbar; This is not provided for us in
+                // qqc2-desktop-style, and also provides it for the footer tabbar in Union
+                DragHandler {
+                    target: null
+                    grabPermissions: PointerHandler.TakeOverForbidden | PointerHandler.ApprovesTakeOverByAnything
+                    onActiveChanged: {
+                        if (active) {
+                            terminalToolBar.Window.window.startSystemMove();
+                        }
+                    }
                 }
 
                 Item {
@@ -1568,6 +1588,7 @@ Kirigami.ApplicationWindow {
 
                 onContextMenuRequested: (view, position) => {
                     terminalMenu.linkUrl = view.hoveredLink;
+                    linkActions.refresh(terminalMenu.linkUrl, root.desktopIntegration);
                     webShortcuts.refresh(view.selectedText);
                     terminalMenu.popup(view, position.x, position.y);
                 }
@@ -1606,18 +1627,47 @@ Kirigami.ApplicationWindow {
                         onConfigurationError: message => root.showPassiveNotification(TextFormatting.plainTextToHtml(message))
                     }
 
-                    Controls.MenuItem {
-                        text: KI18n.i18nc("@action", "Open Link")
-                        icon.name: "document-open"
-                        visible: terminalMenu.linkUrl.toString().length > 0
+                    LinkActions {
+                        id: linkActions
+                    }
 
-                        onTriggered: root.desktopIntegration.openUrl(terminalMenu.linkUrl)
+                    LinkMenuItems {
+                        id: linkItems
+
+                        menu: terminalMenu
+                        model: linkActions.actions
+                    }
+
+                    Instantiator {
+                        model: linkActions.applications.length > 0 ? 1 : 0
+
+                        delegate: Controls.Menu {
+                            id: openWithMenu
+
+                            title: linkActions.menuTitle
+                            icon.name: "system-run"
+
+                            LinkMenuItems {
+                                menu: openWithMenu
+                                model: linkActions.applications
+                            }
+
+                            Controls.MenuSeparator {}
+
+                            Controls.MenuItem {
+                                action: Kirigami.Action { fromQAction: linkActions.chooserAction }
+                            }
+                        }
+
+                        onObjectAdded: (index, object) => terminalMenu.insertMenu(linkItems.count, object)
+                        onObjectRemoved: (index, object) => terminalMenu.removeMenu(object)
                     }
 
                     Controls.MenuItem {
                         text: KI18n.i18nc("@action", "Copy Link")
                         icon.name: "edit-copy"
                         visible: terminalMenu.linkUrl.toString().length > 0
+                        enabled: visible
 
                         onTriggered: root.terminal.copyLink(terminalMenu.linkUrl)
                     }
@@ -1694,12 +1744,11 @@ Kirigami.ApplicationWindow {
         property bool doNotAskAgain: false
 
         parent: Controls.Overlay.overlay
-        anchors.centerIn: parent
         preferredWidth: Kirigami.Units.gridUnit * 28
         maximumWidth: Math.min(preferredWidth, absoluteMaximumWidth)
         closePolicy: Controls.Popup.CloseOnEscape
         dialogType: Kirigami.PromptDialog.Warning
-        title: scope === TabModel.Application ? KI18n.i18nc("@title:window", "Quit %1?", Qt.application.displayName) : scope === TabModel.Window ? KI18n.i18nc("@title:window", "Close All Terminals?") : scope === TabModel.Tab ? KI18n.i18nc("@title:window", "Close Tab?") : KI18n.i18nc("@title:window", "Close Terminal?")
+        title: scope === TabModel.Application ? KI18n.i18nc("@title:window", "Quit %1?", Qt.application.displayName) : scope === TabModel.Window ? KI18n.i18nc("@title:window", "Close All Terminals?") : scope === TabModel.Tab ? KI18n.i18nc("@title:window", "Close Tab?") : KI18n.i18nc("@title:window", "Close Pane?")
         footer: PromptDialogFooter {
             id: closeDialogFooter
 
@@ -1707,7 +1756,7 @@ Kirigami.ApplicationWindow {
             onRejected: closeDialog.reject()
 
             action: Kirigami.Action {
-                text: closeDialog.scope === TabModel.Application ? KI18n.i18nc("@action:button", "Quit %1", Qt.application.displayName) : closeDialog.scope === TabModel.Window ? KI18n.i18nc("@action:button", "Close All Terminals") : closeDialog.scope === TabModel.Tab ? KI18n.i18nc("@action:button", "Close Tab") : KI18n.i18nc("@action:button", "Close Terminal")
+                text: closeDialog.scope === TabModel.Application ? KI18n.i18nc("@action:button", "Quit %1", Qt.application.displayName) : closeDialog.scope === TabModel.Window ? KI18n.i18nc("@action:button", "Close All Terminals") : closeDialog.scope === TabModel.Tab ? KI18n.i18nc("@action:button", "Close Tab") : KI18n.i18nc("@action:button", "Close Pane")
                 icon.name: "window-close"
 
                 onTriggered: closeDialog.accept()
@@ -1771,9 +1820,6 @@ Kirigami.ApplicationWindow {
         property bool doNotAskAgain: false
 
         parent: Controls.Overlay.overlay
-        // Relies on Kirigami.Dialog's own x/y bindings for centering: they round to a whole
-        // pixel, unlike anchors.centerIn, which must not be added here. A half-pixel position
-        // made the preview's 1px native-style border vanish on one edge.
         preferredWidth: Kirigami.Units.gridUnit * 34
         contentBottomPadding: Kirigami.Units.smallSpacing
         closePolicy: Controls.Popup.CloseOnEscape
@@ -1933,7 +1979,6 @@ Kirigami.ApplicationWindow {
         property TerminalTab targetTab: null
 
         parent: Controls.Overlay.overlay
-        anchors.centerIn: parent
         preferredWidth: Kirigami.Units.gridUnit * 26
         closePolicy: Controls.Popup.CloseOnEscape
         title: KI18n.i18nc("@title:window", "Rename Tab")
@@ -2025,14 +2070,17 @@ Kirigami.ApplicationWindow {
 
             width: ListView.view.width
             text: modelData.label
-            Accessible.description: chooserDialog.choosingLinks ? (modelData.url?.toString() ?? "") : ""
+            Accessible.description: entryTitle.subtitle
             highlighted: ListView.isCurrentItem
 
             contentItem: KirigamiDelegates.TitleSubtitle {
+                id: entryTitle
+
                 title: chooserDelegate.text
-                subtitle: chooserDialog.choosingLinks ? (chooserDelegate.modelData.url?.toString() ?? "") : ""
+                subtitle: chooserDialog.choosingLinks ? (chooserDelegate.modelData.url?.toString() ?? "") : (chooserDelegate.modelData.tab?.statusSummary ?? "")
                 selected: chooserDelegate.highlighted || chooserDelegate.down
                 font: chooserDelegate.font
+                subtitleFont: chooserDelegate.font
                 textFormat: Text.PlainText
             }
 

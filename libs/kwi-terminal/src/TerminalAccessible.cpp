@@ -332,7 +332,7 @@ public:
             return qMin(m_reviewCursor, characterCount());
 #endif
 
-        const QPoint cursor{view()->m_keyboardSelectionMode ? view()->m_keyboardCursor : view()->glyphStart(view()->m_frame.cursor)};
+        const QPoint cursor{view()->m_keyboardSelectionMode ? view()->m_keyboardCursor : view()->m_frame.glyphStart(view()->m_frame.cursor)};
 
         return cursor.y() < 0 ? 0 : offsetFor(content(), cursor);
     }
@@ -366,7 +366,7 @@ public:
         // Logical positions include newlines; only physical cursor/hit-test
         // positions are normalized to the beginning of a wide glyph.
         view()->m_keyboardCursor = position == value.text.size() ? value.end : value.cells[position];
-        const QPoint cell{view()->glyphStart({qMin(view()->m_keyboardCursor.x(), view()->m_frame.columns - 1), view()->m_keyboardCursor.y()})};
+        const QPoint cell{view()->m_frame.glyphStart({qMin(view()->m_keyboardCursor.x(), view()->m_frame.columns - 1), view()->m_keyboardCursor.y()})};
         view()->session()->terminal()->select(cell, cell);
 
         Q_EMIT view()->keyboardSelectionChanged();
@@ -450,7 +450,7 @@ public:
             return -1;
         }
 
-        return offsetFor(content(), view()->glyphStart(cell));
+        return offsetFor(content(), view()->m_frame.glyphStart(cell));
     }
 
     void scrollToSubstring(int start, int end) override

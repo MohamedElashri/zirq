@@ -39,11 +39,15 @@
 #include <QPalette>
 #include <QQmlInfo>
 #include <QQuickWindow>
+#include <QRegion>
 #include <QRegularExpression>
 #include <QScopedValueRollback>
+#include <QSet>
+#include <QStringView>
 #include <QStyleHints>
 #include <QVector>
 #include <QWheelEvent>
+#include <QtVersionChecks>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -94,8 +98,7 @@ void copyDrag(QQuickItem *source, QMimeData *mime)
 }
 
 struct TextLink {
-    qsizetype start;
-    qsizetype length;
+    qsizetype start{0};
     QUrl url;
     QString label;
 };
@@ -117,91 +120,280 @@ QString trimLinkPunctuation(QString text)
     return text;
 }
 
-QVector<TextLink> textLinks(const QString &line, const QString &directory, bool continuesBelowViewport, std::optional<qsizetype> position = std::nullopt)
+qsizetype urlEnd(QStringView line, qsizetype start)
 {
-    QVector<TextLink> result;
+    QString closingBrackets;
+
+    for (qsizetype i{start}; i < line.size(); ++i) {
+        const QChar ch{line.at(i)};
+
+        if (ch.isSpace() || QStringLiteral("<>\"'").contains(ch)) {
+            return i;
+        }
+
+        if (QStringLiteral("([{").contains(ch)) {
+            closingBrackets.append(ch.mirroredChar());
+        } else if (QStringLiteral(")]}").contains(ch)) {
+            if (!closingBrackets.endsWith(ch)) {
+                return i;
+            }
+
+            closingBrackets.chop(1);
+        }
+    }
+
+    return line.size();
+}
+
+QUrl fileLink(QString path, const QString &directory)
+{
+    static const QRegularExpression location(QStringLiteral(R"(:[0-9]+(?::[0-9]+)?$)"));
+    path.remove(location);
+
+    if (path.startsWith(QLatin1String("~/"))) {
+        path.replace(0, 1, QDir::homePath());
+    }
+
+    // Qt also treats ':' as absolute, but terminal paths refer to the filesystem.
+    if (!path.startsWith(QLatin1Char('/'))) {
+        if (directory.isEmpty()) {
+            return {};
+        }
+
+        path.prepend(directory.endsWith(QLatin1Char('/')) ? directory : directory + QLatin1Char('/'));
+        const QFileInfo info{path};
+
+        if (!info.isFile() && !info.isDir()) {
+            return {};
+        }
+    }
+
+    return QUrl::fromLocalFile(path);
+}
+
+struct LinkBounds {
+    bool clippedStart{false};
+    bool clippedEnd{false};
+    bool interrupted{false};
+};
+
+QVector<TextLink> textLinks(const QString &line, const QString &directory, LinkBounds bounds, std::optional<qsizetype> position)
+{
+    static const QRegularExpression paths(QStringLiteral(R"re("([^"]+)"|'([^']+)'|([^\s<>"']+))re"));
     static const QRegularExpression urls(
         QStringLiteral(
-            R"(\b(?:[a-z][a-z0-9+.-]*://|www\.)[^\s<>"']+|mailto:[^\s<>"']+|[a-z0-9.!#$%&*+/=?^_{}|~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63})"),
+            R"((\b(?:[a-z][a-z0-9+.-]*://|www\.)|mailto:)[^\s<>"'()\[\]{}]*|[a-z0-9.!#$%&*+/=?^_{}|~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63})"),
         QRegularExpression::CaseInsensitiveOption);
-    auto matches = urls.globalMatch(line);
 
-    while (matches.hasNext()) {
-        const auto match = matches.next();
+    const auto clipped = [&](qsizetype start, qsizetype end) {
+        return (bounds.clippedStart && start == 0) || (bounds.clippedEnd && end == line.size());
+    };
 
-        if (continuesBelowViewport && match.capturedEnd() == line.size()) {
+    // Don't turn the visible parts of a quoted path into separate file links.
+    const bool partialQuote =
+        (bounds.clippedStart || bounds.clippedEnd || bounds.interrupted) && (line.count(QLatin1Char('"')) % 2 || line.count(QLatin1Char('\'')) % 2);
+    QVector<TextLink> result;
+    auto tokens = paths.globalMatch(line);
+
+    while (tokens.hasNext()) {
+        const auto token = tokens.next();
+        const int capture{token.capturedStart(1) >= 0 ? 1 : token.capturedStart(2) >= 0 ? 2 : 3};
+        const qsizetype start{token.capturedStart(capture)};
+        const auto text = token.capturedView(capture);
+        const bool quoted{capture != 3};
+
+        if (position && *position < start)
+            break;
+
+        if (position && *position >= start + text.size())
+            continue;
+
+        // A Markdown link can contain two URLs. Neither is part of a file path.
+        auto matches = urls.globalMatchView(text);
+
+        if (!matches.hasNext()) {
+            if (partialQuote || (!quoted && clipped(start, token.capturedEnd())))
+                continue;
+
+            const QString label{quoted ? text.toString() : trimLinkPunctuation(text.toString())};
+
+            if (label.isEmpty() || (position && *position >= start + label.size()))
+                continue;
+
+            const auto url = fileLink(label, directory);
+
+            if (!url.isEmpty())
+                result.append({start, url, label});
+
             continue;
         }
 
-        const QString label{trimLinkPunctuation(match.captured())};
+        qsizetype end{0};
 
-        if (position && (*position < match.capturedStart() || *position >= match.capturedStart() + label.size())) {
-            continue;
-        }
+        while (matches.hasNext()) {
+            const auto match = matches.next();
+            const qsizetype from{match.capturedStart()};
+            const qsizetype linkStart{start + from};
 
-        const QUrl url{label.startsWith(QLatin1String("www."), Qt::CaseInsensitive) ? QStringLiteral("https://") + label
-                           : label.contains(QLatin1Char(':'))                       ? label
-                                                                                    : QStringLiteral("mailto:") + label,
-                       QUrl::StrictMode};
+            if (from < end)
+                continue;
 
-        if (url.isValid() && !url.scheme().isEmpty()) {
-            result.append({match.capturedStart(), label.size(), url, label});
+            if (position && *position < linkStart)
+                break;
+
+            const qsizetype prefixLength{match.capturedLength(1)};
+            end = prefixLength > 0 ? urlEnd(text, match.capturedEnd()) : match.capturedEnd();
+
+            if ((position && *position >= start + end) || clipped(linkStart, start + end))
+                continue;
+
+            const QString label{trimLinkPunctuation(text.sliced(from, end - from).toString())};
+
+            if (label.size() <= prefixLength || (position && *position >= linkStart + label.size()))
+                continue;
+
+            const QUrl url{label.startsWith(QLatin1String("www."), Qt::CaseInsensitive) ? QStringLiteral("https://") + label
+                               : label.contains(QLatin1Char(':'))                       ? label
+                                                                                        : QStringLiteral("mailto:") + label,
+                           QUrl::StrictMode};
+
+            if (url.isValid() && !url.scheme().isEmpty())
+                result.append({linkStart, url, label});
         }
     }
-
-    static const QRegularExpression paths(QStringLiteral(R"re("([^"]+)"|'([^']+)'|([^\s<>"']+))re"));
-    static const QRegularExpression location(QStringLiteral(R"(:[0-9]+(?::[0-9]+)?$)"));
-    matches = paths.globalMatch(line);
-
-    while (matches.hasNext()) {
-        const auto match = matches.next();
-        const int capture{match.capturedStart(1) >= 0 ? 1 : match.capturedStart(2) >= 0 ? 2 : 3};
-        const qsizetype start{match.capturedStart(capture)};
-        const QString label{capture == 3 ? trimLinkPunctuation(match.captured(capture)) : match.captured(capture)};
-
-        if (label.isEmpty() || (position && (*position < start || *position >= start + label.size()))) {
-            continue;
-        }
-
-        if (continuesBelowViewport && match.capturedEnd(capture) == line.size()) {
-            continue;
-        }
-
-        if (std::ranges::any_of(std::as_const(result), [start, &label](const auto &link) {
-                return start < link.start + link.length && start + label.size() > link.start;
-            })) {
-            continue;
-        }
-
-        QString path{label};
-        path.remove(location);
-
-        if (path.startsWith(QLatin1String("~/"))) {
-            path.replace(0, 1, QDir::homePath());
-        }
-
-        // Qt also treats ':' as absolute, but terminal paths refer to the filesystem.
-        if (!path.startsWith(QLatin1Char('/'))) {
-            if (directory.isEmpty()) {
-                continue;
-            }
-
-            path.prepend(directory.endsWith(QLatin1Char('/')) ? directory : directory + QLatin1Char('/'));
-            const QFileInfo info{path};
-
-            if (!info.isFile() && !info.isDir()) {
-                continue;
-            }
-        }
-
-        result.append({start, label.size(), QUrl::fromLocalFile(path), label});
-    }
-
-    std::sort(result.begin(), result.end(), [](const TextLink &a, const TextLink &b) {
-        return a.start < b.start;
-    });
 
     return result;
+}
+
+enum class LinkPurpose {
+    Activation,
+    Selection,
+    List,
+};
+
+struct LinkSpan {
+    int first{0};
+    int end{0};
+    bool hyperlink{false};
+    QVector<TextLink> links;
+};
+
+LinkSpan linkSpan(const GhosttyQt::Frame &frame, const Session &session, int index, LinkPurpose purpose)
+{
+    const bool lookup{purpose != LinkPurpose::List};
+    const int columns{frame.columns};
+    const int size{int(frame.rows.size()) * columns};
+    const auto cellAt = [&](int i) -> const GhosttyQt::Cell & {
+        return frame.rows[i / columns][i % columns];
+    };
+    const auto continues = [&](int i) {
+        return i % columns != 0 || frame.rowWrapped.at(i / columns - 1);
+    };
+    const auto linkAt = [&](int i) {
+        return frame.rowHasLinks.at(i / columns) ? session.terminal()->linkAt(frame.glyphStart({i % columns, i / columns})) : QString();
+    };
+    const auto uri = linkAt(index);
+    const auto sameSpan = [&](int i) {
+        return (!uri.isEmpty() || cellAt(i).prompt == cellAt(index).prompt) && linkAt(i) == uri;
+    };
+
+    int first{index};
+
+    while (lookup && first > 0 && continues(first) && sameSpan(first - 1))
+        --first;
+
+    int end{index + 1};
+
+    while (end < size && continues(end) && sameSpan(end))
+        ++end;
+
+    QString text;
+    std::optional<qsizetype> offset;
+
+    if (!lookup || uri.isEmpty()) {
+        for (int i{first}; i < end; ++i) {
+            const auto &cell = cellAt(i);
+
+            if (lookup && i == index)
+                offset = text.size();
+
+            if (cell.width)
+                text += cell.text.isEmpty() ? QStringLiteral(" ") : cell.text;
+        }
+    }
+
+    if (!uri.isEmpty()) {
+        const QUrl link{uri, QUrl::StrictMode};
+
+        if (!link.isValid() || link.scheme().isEmpty())
+            return {first, end, true, {}};
+
+        return {first, end, true, {{0, link, text}}};
+    }
+
+    if (QStringView{text}.trimmed().isEmpty())
+        return {first, end, false, {}};
+
+    // Don't open a link if its start is offscreen. We can still select the text.
+    const LinkBounds bounds{
+        .clippedStart = purpose != LinkPurpose::Selection && first == 0 && frame.firstRowContinuation,
+        .clippedEnd = end == size && frame.rowWrapped.last(),
+        .interrupted = (first > 0 && continues(first) && !linkAt(first - 1).isEmpty()) || (end < size && continues(end) && !linkAt(end).isEmpty()),
+    };
+
+    return {first, end, false, textLinks(text, session.workingDirectory(), bounds, offset)};
+}
+
+QUrl linkAtCell(const Session &session, const GhosttyQt::Frame &frame, QPoint cell, QRegion *cells, LinkPurpose purpose)
+{
+    if (cell.x() < 0 || cell.y() < 0 || cell.y() >= frame.rows.size() || cell.x() >= frame.columns)
+        return {};
+
+    cell = frame.glyphStart(cell);
+    const int columns{frame.columns};
+    const int index{cell.y() * columns + cell.x()};
+    const auto span = linkSpan(frame, session, index, purpose);
+
+    if (span.links.isEmpty())
+        return {};
+
+    const auto &match = span.links.first();
+
+    if (!cells)
+        return match.url;
+
+    int first{span.first};
+    int end{span.end};
+
+    if (!span.hyperlink) {
+        qsizetype start{0};
+
+        for (int i{first}; i < span.end; ++i) {
+            const auto &entry = frame.rows[i / columns][i % columns];
+
+            if (!entry.width)
+                continue;
+
+            if (start <= match.start)
+                first = i;
+
+            start += qMax(qsizetype(1), entry.text.size());
+
+            if (start >= match.start + match.label.size()) {
+                end = i + entry.width;
+                break;
+            }
+        }
+    }
+
+    while (first < end) {
+        const int x{first % columns};
+        const int width{qMin(columns - x, end - first)};
+        *cells += QRect(x, first / columns, width, 1);
+        first += width;
+    }
+
+    return match.url;
 }
 }
 
@@ -253,6 +445,7 @@ TerminalView::TerminalView(QQuickItem *parent)
     });
 
     connect(QGuiApplication::styleHints(), &QStyleHints::cursorFlashTimeChanged, this, &TerminalView::resetCursorBlink);
+    m_selectionScrollTimer.setSingleShot(true);
     connect(&m_selectionScrollTimer, &QTimer::timeout, this, &TerminalView::scrollSelection);
     connect(this, &QQuickItem::visibleChanged, this, &TerminalView::resetCursorBlink);
     qGuiApp->installEventFilter(this);
@@ -352,8 +545,8 @@ void TerminalView::changeSession(Session *newSession)
     m_selectionScrollTimer.stop();
     updateHoveredLink({}, Qt::NoModifier);
     m_dragPending = false;
-    m_wheelAngleRemainder = 0;
-    m_wheelPixelRemainder = 0;
+    m_wheelAngleRemainder = {};
+    m_wheelPixelRemainder = {};
     m_zoomWheelRemainder = 0;
 
     if (m_session) {
@@ -469,6 +662,23 @@ void TerminalView::setFontPointSize(qreal size)
     Q_EMIT fontChanged();
 }
 
+QVariantMap TerminalView::fontFeatures() const
+{
+    return m_fontFeatures;
+}
+
+void TerminalView::setFontFeatures(const QVariantMap &features)
+{
+    if (features == m_fontFeatures) {
+        return;
+    }
+
+    m_fontFeatures = features;
+    updateMetrics();
+
+    Q_EMIT fontChanged();
+}
+
 QString TerminalView::colorScheme() const
 {
     return m_colorScheme;
@@ -486,15 +696,13 @@ void TerminalView::setColorScheme(const QString &scheme)
         m_paletteWatch->removeFile(m_palettePath);
     }
 
-    const QPalette applicationPalette{QGuiApplication::palette()};
-    const auto palette = loadTerminalPalette(scheme, applicationPalette);
-    m_palettePath = palette ? palette->path : ownedTerminalPalettePath(scheme);
+    const auto colors = terminalColors(scheme, QGuiApplication::palette(), &m_palettePath);
 
     if (!m_palettePath.isEmpty()) {
         m_paletteWatch->addFile(m_palettePath);
     }
 
-    applyColors(palette ? palette->colors : terminalColors(u"system", applicationPalette));
+    applyColors(colors);
 
     Q_EMIT appearanceChanged();
 }
@@ -667,6 +875,7 @@ void TerminalView::updatePolish()
     const QColor previousForeground{m_frame.foreground};
     const QColor previousBackground{m_frame.background};
     const bool cursorWasVisible{m_frame.cursorVisible};
+    const bool atLineEnd{m_keyboardSelectionMode && m_keyboardCursor.x() == m_frame.columns};
     const QRectF previousSelectionCursor{m_keyboardSelectionMode ? selectionCursorRectangle() : QRectF()};
 
     // Change width and height together, even if Qt updates them one by one.
@@ -707,12 +916,19 @@ void TerminalView::updatePolish()
             Q_EMIT colorsChanged();
         }
 
-        if (m_keyboardSelectionMode && !m_session->terminal()->hasSelection()) {
+        if (m_keyboardSelectionMode && !m_frame.selectionEnd) {
             setKeyboardSelectionMode(false);
-        }
+        } else if (m_keyboardSelectionMode) {
+            const QPoint end{m_frame.glyphStart(*m_frame.selectionEnd)};
 
-        if (m_keyboardSelectionMode && selectionCursorRectangle() != previousSelectionCursor) {
-            Q_EMIT keyboardSelectionChanged();
+            // QAccessibleTextInterface allows the cursor to be one past the last character.
+            if (atLineEnd && end == m_frame.glyphStart({m_frame.columns - 1, end.y()}))
+                m_keyboardCursor = {m_frame.columns, end.y()};
+            else
+                m_keyboardCursor = end;
+
+            if (selectionCursorRectangle() != previousSelectionCursor)
+                Q_EMIT keyboardSelectionChanged();
         }
 
         m_hasBlinkingText = std::ranges::any_of(std::as_const(m_frame.rows), [](const auto &row) {
@@ -753,6 +969,17 @@ void TerminalView::updateMetrics()
     m_font = m_fontFamily.isEmpty() ? QFontDatabase::systemFont(QFontDatabase::FixedFont) : QFont(m_fontFamily);
     m_font.setStyleHint(QFont::Monospace, m_font.styleStrategy());
     m_font.setPointSizeF(qBound(6.0, fontPointSize() + m_zoom, 72.0));
+
+    for (const auto &[name, value] : std::as_const(m_fontFeatures).asKeyValueRange()) {
+        const auto tag = QFont::Tag::fromString(name);
+        bool ok{false};
+        const auto number = value.toUInt(&ok);
+
+        if (tag && ok) {
+            m_font.setFeature(*tag, number);
+        }
+    }
+
     const qreal dpr{window() ? window()->effectiveDevicePixelRatio() : 1};
     m_padding = qRound(Padding * dpr) / dpr;
     const auto metrics = GhosttyQt::Quick::fontMetrics(m_font, dpr);
@@ -810,7 +1037,7 @@ void TerminalView::applyColors(const TerminalColors &colors)
     auto *terminal = m_session->terminal();
     terminal->setColors(colors.foreground, colors.background, colors.ansi, colors.boldForeground, colors.faint);
     updateBoldRendering();
-    terminal->setDecorations({}, colors.selectionForeground, colors.selectionBackground);
+    terminal->setDecorations(colors.cursor, colors.cursorText, colors.selectionForeground, colors.selectionBackground);
     updateCursorDefaults();
     refresh();
 }
@@ -974,103 +1201,7 @@ QUrl TerminalView::linkAtPosition(QPointF position, QRegion *cells) const
         return {};
     }
 
-    const QPoint cell{glyphStart(cellAt(position))};
-    const QString uri{m_session->terminal()->linkAt(cell)};
-
-    if (!uri.isEmpty()) {
-        const QUrl link{uri, QUrl::StrictMode};
-
-        if (!link.isValid() || link.scheme().isEmpty()) {
-            return {};
-        }
-
-        if (cells) {
-            const int columns{m_frame.columns};
-            int first{cell.y() * columns + cell.x()};
-            int last{first};
-            const auto uriAt = [&](int index) {
-                return m_session->terminal()->linkAt(glyphStart({index % columns, index / columns}));
-            };
-
-            while (first > 0 && uriAt(first - 1) == uri) {
-                --first;
-            }
-
-            while (last + 1 < columns * m_frame.rows.size() && uriAt(last + 1) == uri) {
-                ++last;
-            }
-
-            for (int row{first / columns}; row <= last / columns; ++row) {
-                const int left{row == first / columns ? first % columns : 0};
-                const int right{row == last / columns ? last % columns : columns - 1};
-                *cells += QRect(left, row, right - left + 1, 1);
-            }
-        }
-
-        return link;
-    }
-
-    if (cell.y() >= m_frame.rows.size()) {
-        return {};
-    }
-
-    QString line;
-    qsizetype offset{0};
-    int firstRow{cell.y()};
-    int lastRow{cell.y()};
-
-    while (firstRow > 0 && m_frame.rowWrapped.value(firstRow - 1)) {
-        --firstRow;
-    }
-
-    while (lastRow + 1 < m_frame.rows.size() && m_frame.rowWrapped.value(lastRow)) {
-        ++lastRow;
-    }
-
-    for (int y{firstRow}; y <= lastRow; ++y) {
-        const auto &row = m_frame.rows[y];
-
-        for (qsizetype column{0}; column < row.size(); ++column) {
-            if (y == cell.y() && column == cell.x()) {
-                offset = line.size();
-            }
-
-            if (row[column].width != 0) {
-                line += row[column].text.isEmpty() ? QStringLiteral(" ") : row[column].text;
-            }
-        }
-    }
-
-    const auto matches = textLinks(line, m_session->workingDirectory(), m_frame.rowWrapped.value(lastRow), offset);
-
-    const auto match = std::ranges::find_if(matches, [offset](const auto &candidate) {
-        return offset >= candidate.start && offset < candidate.start + candidate.length;
-    });
-
-    if (match == matches.end()) {
-        return {};
-    }
-
-    if (cells) {
-        qsizetype start{0};
-
-        for (int y{firstRow}; y <= lastRow; ++y) {
-            const auto &row = m_frame.rows[y];
-
-            for (int x{0}; x < row.size(); ++x) {
-                const auto &entry = row[x];
-                const qsizetype length{entry.width ? qMax(qsizetype(1), entry.text.size()) : 0};
-
-                if (length && start < match->start + match->length && start + length > match->start) {
-                    *cells += QRect(x, y, entry.width, 1);
-                }
-
-                start += length;
-            }
-        }
-    }
-
-    return match->url;
+    return linkAtCell(*m_session, m_frame, cellAt(position), cells, LinkPurpose::Activation);
 }
 
 QVariantList TerminalView::links() const
@@ -1088,58 +1219,20 @@ QVariantList TerminalView::links() const
     }
 
     QSet<QString> seen;
-    const auto append = [&](const QUrl &url, const QString &label) {
-        const QString key{url.toString(QUrl::FullyEncoded)};
 
-        if (!url.isValid() || url.scheme().isEmpty() || seen.contains(key)) {
-            return;
-        }
+    for (int i{0}; i < frame.rows.size() * frame.columns;) {
+        const auto span = linkSpan(frame, *m_session, i, LinkPurpose::List);
+        i = span.end;
 
-        seen.insert(key);
-        const QString displayLabel{label.trimmed()};
-        links.append(QVariantMap{{QStringLiteral("url"), url}, {QStringLiteral("label"), displayLabel.isEmpty() ? key : displayLabel}});
-    };
+        for (const auto &link : span.links) {
+            const QString key{link.url.toString(QUrl::FullyEncoded)};
 
-    QString logicalLine;
-    const QString directory{m_session->workingDirectory()};
-
-    for (int y{0}; y < frame.rows.size(); ++y) {
-        const auto &row = frame.rows.at(y);
-        QUrl previousExplicit;
-        QString explicitLabel;
-
-        for (int x{0}; x < row.size(); ++x) {
-            const auto &cell = row[x];
-
-            if (cell.width == 0) {
+            if (seen.contains(key))
                 continue;
-            }
 
-            const QString cellText{cell.text.isEmpty() ? QStringLiteral(" ") : cell.text};
-            const QUrl explicitUrl{m_session->terminal()->linkAt({x, y}), QUrl::StrictMode};
-            logicalLine += explicitUrl.isEmpty() ? cellText : QString(cellText.size(), QLatin1Char(' '));
-
-            if (explicitUrl != previousExplicit) {
-                append(previousExplicit, explicitLabel);
-                previousExplicit = explicitUrl;
-                explicitLabel.clear();
-            }
-
-            if (!explicitUrl.isEmpty()) {
-                explicitLabel += cellText;
-            }
-        }
-
-        append(previousExplicit, explicitLabel);
-
-        if (!frame.rowWrapped.value(y) || y + 1 == frame.rows.size()) {
-            const auto matches = textLinks(logicalLine, directory, frame.rowWrapped.value(y));
-
-            for (const auto &link : matches) {
-                append(link.url, link.label);
-            }
-
-            logicalLine.clear();
+            seen.insert(key);
+            const auto label = link.label.trimmed();
+            links.append(QVariantMap{{QStringLiteral("url"), link.url}, {QStringLiteral("label"), label.isEmpty() ? key : label}});
         }
     }
 
@@ -1344,13 +1437,13 @@ void TerminalView::scrollHistory(QPoint pixelDelta, QPoint angleDelta, Qt::Keybo
 
     if (modifiers.testFlag(Qt::ShiftModifier)) {
         // Match QScrollBar: cap at one page per event and discard fractional rows.
-        m_wheelAngleRemainder = 0;
-        m_wheelPixelRemainder = 0;
+        m_wheelAngleRemainder = {};
+        m_wheelPixelRemainder = {};
         m_zoomWheelRemainder = 0;
         const qreal pages{qBound(-1.0, angleDelta.y() / 120.0, 1.0)};
         rows = int(pages * m_frame.rows.size());
     } else {
-        rows = wheelSteps(pixelDelta, angleDelta, QGuiApplication::styleHints()->wheelScrollLines());
+        rows = wheelSteps(pixelDelta, angleDelta, false).y();
     }
 
     if (rows != 0) {
@@ -1380,7 +1473,7 @@ void TerminalView::setBidirectionalText(bool enabled)
 
 QRectF TerminalView::logicalCellRectangle(QPoint cell) const
 {
-    const QPoint logical = glyphStart(cell);
+    const QPoint logical = m_frame.glyphStart(cell);
     int width = 1;
     if (logical.y() >= 0 && logical.y() < m_frame.rows.size() && logical.x() >= 0 && logical.x() < m_frame.rows[logical.y()].size())
         width = qMax(1, int(m_frame.rows[logical.y()][logical.x()].width));
@@ -1423,9 +1516,13 @@ void TerminalView::encodeKey(QKeyEvent *event)
     const auto output = m_session->terminal()->encodeKey(*event, locks, m_optionAsAlt);
 
     if (!output.isEmpty()) {
-        m_session->send(output);
+        const bool sent{m_session->send(output)};
 
         if (event->type() != QEvent::KeyRelease) {
+            if (sent) {
+                m_session->acknowledgeProgramStatus();
+            }
+
             m_session->terminal()->scrollBottom();
             m_session->terminal()->clearSelection();
             refresh();
@@ -1444,24 +1541,15 @@ bool TerminalView::keyboardSelectionMode() const
     return m_keyboardSelectionMode;
 }
 
-QPoint TerminalView::glyphStart(QPoint cell) const
-{
-    if (cell.y() >= 0 && cell.y() < m_frame.rows.size() && cell.x() >= 0 && cell.x() < m_frame.rows[cell.y()].size()) {
-        const auto &row = m_frame.rows[cell.y()];
-
-        while (cell.x() > 0 && row[cell.x()].width == 0)
-            cell.rx() -= 1;
-    }
-
-    return cell;
-}
-
 QRectF TerminalView::selectionCursorRectangle() const
 {
+    if (!m_keyboardSelectionMode || m_keyboardCursor.y() < 0 || m_keyboardCursor.y() >= m_frame.rows.size())
+        return {};
+
     const QPoint cell{qMin(m_keyboardCursor.x(), m_frame.columns - 1), m_keyboardCursor.y()};
     int width{1};
 
-    if (cell.y() >= 0 && cell.y() < m_frame.rows.size() && cell.x() >= 0 && cell.x() < m_frame.rows[cell.y()].size()) {
+    if (cell.x() >= 0 && cell.x() < m_frame.rows[cell.y()].size()) {
         width = qMax(1, int(m_frame.rows[cell.y()][cell.x()].width));
     }
 
@@ -1488,7 +1576,7 @@ void TerminalView::setKeyboardSelectionMode(bool enabled)
     if (enabled) {
         const QPoint cell{qBound(0, m_frame.cursor.x(), m_frame.columns - 1), qBound(0, m_frame.cursor.y(), int(m_frame.rows.size()) - 1)};
         m_session->terminal()->select(cell, cell, false);
-        m_keyboardCursor = glyphStart(cell);
+        m_keyboardCursor = m_frame.glyphStart(cell);
         m_keyboardAnchor = m_keyboardCursor;
 
         forceActiveFocus();
@@ -1558,7 +1646,7 @@ bool TerminalView::handleSelectionKey(QKeyEvent *event)
         if (next.x() >= m_frame.columns)
             next = {0, next.y() + 1};
         if (next.y() >= 0 && next.y() < m_frame.rows.size()) {
-            m_keyboardCursor = glyphStart(m_bidi.logicalCell(next));
+            m_keyboardCursor = m_frame.glyphStart(m_bidi.logicalCell(next));
             if (!event->modifiers().testFlag(Qt::ShiftModifier))
                 m_keyboardAnchor = m_keyboardCursor;
             m_session->terminal()->select(m_keyboardAnchor, m_keyboardCursor);
@@ -1613,7 +1701,7 @@ bool TerminalView::handleSelectionKey(QKeyEvent *event)
 
     // A logical line-end caret is one position beyond the native selection.
     const auto next = key == Qt::Key_Left && m_keyboardCursor.x() == m_frame.columns
-        ? std::optional<QPoint>{glyphStart({m_frame.columns - 1, m_keyboardCursor.y()})}
+        ? std::optional<QPoint>{m_frame.glyphStart({m_frame.columns - 1, m_keyboardCursor.y()})}
         : m_session->terminal()->adjustSelection(adjustment, event->modifiers().testFlag(Qt::ShiftModifier));
 
     if (!next) {
@@ -1705,8 +1793,8 @@ void TerminalView::inputMethodEvent(QInputMethodEvent *event)
         return;
     }
 
-    if (!event->commitString().isEmpty()) {
-        m_session->send(event->commitString().toUtf8());
+    if (!event->commitString().isEmpty() && m_session->send(event->commitString().toUtf8())) {
+        m_session->acknowledgeProgramStatus();
     }
 
     if (!event->commitString().isEmpty() || !event->preeditString().isEmpty()) {
@@ -1805,8 +1893,14 @@ QVariant TerminalView::inputMethodQuery(Qt::InputMethodQuery query) const
     }
     case Qt::ImFont:
         return m_font;
-    case Qt::ImHints:
-        return int(Qt::ImhNoPredictiveText | Qt::ImhNoAutoUppercase);
+    case Qt::ImHints: {
+        auto hints = Qt::ImhNoPredictiveText | Qt::ImhNoAutoUppercase;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 13, 0)
+        hints |= Qt::ImhTerminal;
+#endif
+
+        return int(hints);
+    }
     case Qt::ImSurroundingText:
         return QString();
     case Qt::ImCursorPosition:
@@ -1828,10 +1922,10 @@ QPointF TerminalView::terminalPosition(QPointF position) const
     return {(position.x() - m_padding) * m_frame.cellPixels.width() / m_cellWidth, (position.y() - m_padding) * m_frame.cellPixels.height() / m_cellHeight};
 }
 
-void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF position, quint64 timestamp)
+bool TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF position, quint64 timestamp)
 {
     if (!m_session || !m_session->terminal()) {
-        return;
+        return false;
     }
 
     if (m_selectionRectangle && m_bidirectionalText) {
@@ -1850,7 +1944,7 @@ void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF
         for (qint64 screenRow = qMax(first, qint64(m_frame.scrollOffset)); screenRow <= qMin(last, qint64(m_frame.scrollOffset + m_frame.rows.size() - 1));
              ++screenRow)
             for (int x = left; x <= right; ++x) {
-                const QPoint cell = glyphStart(m_bidi.logicalCell({x, int(screenRow - m_frame.scrollOffset)}));
+                const QPoint cell = m_frame.glyphStart(m_bidi.logicalCell({x, int(screenRow - m_frame.scrollOffset)}));
                 const int width = qMax(1, int(m_frame.rows[cell.y()][cell.x()].width));
                 logical += QRect(cell, QSize(width, 1));
             }
@@ -1865,7 +1959,7 @@ void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF
         } else {
             m_selectionScrollTimer.stop();
         }
-        return;
+        return true;
     }
 
     m_selectionPointer = position;
@@ -1881,7 +1975,7 @@ void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF
     // physical pixel rather than wrapping the native selection fraction to zero.
     fraction = qBound(qreal(0), fraction, qreal(1) - qreal(0.5) / m_frame.cellPixels.width());
     logicalPosition.setX((logicalCell.x() + fraction) * m_cellWidth);
-    m_session->terminal()->selectionGesture({
+    const bool handled = m_session->terminal()->selectionGesture({
         .type = type,
         .cell = logicalCell,
         .position = QPointF(logicalPosition.x() * m_frame.cellPixels.width() / m_cellWidth,
@@ -1890,6 +1984,12 @@ void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF
         .repeatInterval = qGuiApp->styleHints()->mouseDoubleClickInterval(),
         .repeatDistance = qRound(qGuiApp->styleHints()->mouseDoubleClickDistance() * dpr),
         .rectangle = m_selectionRectangle,
+        .linkAt =
+            [this](const GhosttyQt::Frame &frame, QPoint cell) {
+                QRegion cells;
+                linkAtCell(*m_session, frame, cell, &cells, LinkPurpose::Selection);
+                return cells;
+            },
     });
 
     if (m_session->terminal()->selectionAutoscroll()) {
@@ -1897,13 +1997,13 @@ void TerminalView::updateSelection(GhosttyQt::SelectionEvent::Type type, QPointF
         const qreal distance{qMax(m_padding - position.y(), position.y() - bottom)};
         const int acceleration{qBound(1, int(distance / m_cellHeight) + 1, 10)};
         // Ghostty scrolls one row per tick, so vary the tick rate to accelerate selection scrolling.
-        m_selectionScrollTimer.setInterval(30 / acceleration);
-
         if (!m_selectionScrollTimer.isActive())
-            m_selectionScrollTimer.start();
+            m_selectionScrollTimer.start(std::chrono::milliseconds{30 / acceleration});
     } else {
         m_selectionScrollTimer.stop();
     }
+
+    return handled;
 }
 
 void TerminalView::scrollSelection()
@@ -1928,13 +2028,20 @@ void TerminalView::sendMouse(GhosttyQt::MouseEvent event)
         m_session->send(bytes);
 }
 
-bool TerminalView::reportMouse(QMouseEvent *event, bool release, bool motion)
+bool TerminalView::shouldReportMouse(Qt::KeyboardModifiers modifiers) const
 {
-    if (!m_session || !m_session->terminal() || m_session->isReadOnly() || event->modifiers().testFlag(Qt::ShiftModifier)) {
+    if (!m_session || !m_session->terminal() || m_session->isReadOnly()) {
         return false;
     }
 
-    if (!m_session->terminal()->mouseTracking()) {
+    const auto *terminal = m_session->terminal();
+
+    return terminal->mouseTracking() && (!modifiers.testFlag(Qt::ShiftModifier) || terminal->mouseShiftCapture().value_or(false));
+}
+
+bool TerminalView::reportMouse(QMouseEvent *event, bool release, bool motion)
+{
+    if (!shouldReportMouse(event->modifiers())) {
         return false;
     }
 
@@ -2112,11 +2219,11 @@ void TerminalView::mouseReleaseEvent(QMouseEvent *event)
     }
 
     if (m_selecting && m_session) {
-        updateSelection(GhosttyQt::SelectionEvent::Type::Release, event->position());
+        const bool released = updateSelection(GhosttyQt::SelectionEvent::Type::Release, event->position());
         m_selecting = false;
 
-        if (event->button() == Qt::LeftButton && !m_requireCtrlForLinks && !m_hoveredLink.isEmpty() && !hasSelection()
-            && linkActivationAllowed(event->modifiers()) && m_hoveredLink == linkAtPosition(event->position())) {
+        if (released && event->button() == Qt::LeftButton && !m_requireCtrlForLinks && !m_hoveredLink.isEmpty() && !hasSelection()
+            && m_session->terminal()->isSelectionClick() && linkActivationAllowed(event->modifiers()) && m_hoveredLink == linkAtPosition(event->position())) {
             openLink();
         }
 
@@ -2166,8 +2273,7 @@ void TerminalView::hoverMoveEvent(QHoverEvent *event)
 {
     updateHoveredLink(event->position(), event->modifiers());
 
-    if (m_session && m_session->terminal() && !m_session->isReadOnly() && !event->modifiers().testFlag(Qt::ShiftModifier)
-        && m_session->terminal()->mouseTracking()) {
+    if (shouldReportMouse(event->modifiers())) {
         // Don't send mouse motion updates on frame changes when the pointer pos didn't
         // change. Sending updates would not be wrong per-se, but other terminals tend
         // to not do this, and it confuses some clients who can't handle complex mixed
@@ -2190,29 +2296,33 @@ void TerminalView::hoverLeaveEvent(QHoverEvent *event)
     event->accept();
 }
 
-int TerminalView::wheelSteps(QPoint pixelDelta, QPoint angleDelta, int stepsPerNotch)
+QPoint TerminalView::wheelSteps(QPoint pixelDelta, QPoint angleDelta, bool mouseReporting)
 {
     m_zoomWheelRemainder = 0;
+    const int stepsPerNotch{mouseReporting ? 1 : QGuiApplication::styleHints()->wheelScrollLines()};
+
+    if (m_wheelReportsMouse != mouseReporting || m_wheelStepsPerNotch != stepsPerNotch) {
+        m_wheelAngleRemainder = {};
+        m_wheelPixelRemainder = {};
+        m_wheelReportsMouse = mouseReporting;
+        m_wheelStepsPerNotch = stepsPerNotch;
+    }
 
     if (!angleDelta.isNull()) {
-        m_wheelPixelRemainder = 0;
+        m_wheelPixelRemainder = {};
 
-        // History rows and protocol wheel reports have different step sizes.
-        if (m_wheelStepsPerNotch != stepsPerNotch) {
-            m_wheelAngleRemainder = 0;
-            m_wheelStepsPerNotch = stepsPerNotch;
-        }
-
-        return accumulateWheelSteps(qreal(angleDelta.y()) * stepsPerNotch, 120, m_wheelAngleRemainder);
+        return {accumulateWheelSteps(qreal(angleDelta.x()) * stepsPerNotch, 120, m_wheelAngleRemainder.rx()),
+                accumulateWheelSteps(qreal(angleDelta.y()) * stepsPerNotch, 120, m_wheelAngleRemainder.ry())};
     }
 
     if (!pixelDelta.isNull()) {
-        m_wheelAngleRemainder = 0;
+        m_wheelAngleRemainder = {};
 
-        return accumulateWheelSteps(pixelDelta.y(), m_cellHeight, m_wheelPixelRemainder);
+        return {accumulateWheelSteps(pixelDelta.x(), m_cellWidth, m_wheelPixelRemainder.rx()),
+                accumulateWheelSteps(pixelDelta.y(), m_cellHeight, m_wheelPixelRemainder.ry())};
     }
 
-    return 0;
+    return {};
 }
 
 void TerminalView::wheelEvent(QWheelEvent *event)
@@ -2222,8 +2332,8 @@ void TerminalView::wheelEvent(QWheelEvent *event)
     }
 
     if (event->modifiers().testFlag(Qt::ControlModifier)) {
-        m_wheelAngleRemainder = 0;
-        m_wheelPixelRemainder = 0;
+        m_wheelAngleRemainder = {};
+        m_wheelPixelRemainder = {};
         const int steps{accumulateWheelSteps(event->angleDelta().y(), 120, m_zoomWheelRemainder)};
 
         if (steps != 0) {
@@ -2235,19 +2345,21 @@ void TerminalView::wheelEvent(QWheelEvent *event)
         return;
     }
 
-    const bool reportsMouse{!m_session->isReadOnly() && m_session->terminal()->mouseTracking() && !event->modifiers().testFlag(Qt::ShiftModifier)};
+    if (shouldReportMouse(event->modifiers())) {
+        using WheelDirection = GhosttyQt::MouseEvent::WheelDirection;
+        const QPoint steps{wheelSteps(event->pixelDelta(), event->angleDelta(), true)};
 
-    if (reportsMouse) {
-        const int steps{wheelSteps(event->pixelDelta(), event->angleDelta(), 1)};
+        const auto report = [this, event](int count, WheelDirection direction) {
+            for (int i{0}; i < count; ++i) {
+                sendMouse({.wheel = direction, .modifiers = event->modifiers(), .position = event->position()});
+            }
+        };
 
-        for (int i{0}; i < qAbs(steps); ++i) {
-            sendMouse({.wheel = steps > 0 ? GhosttyQt::MouseEvent::WheelDirection::Up : GhosttyQt::MouseEvent::WheelDirection::Down,
-                       .modifiers = event->modifiers(),
-                       .position = event->position()});
-        }
+        report(qAbs(steps.y()), steps.y() > 0 ? WheelDirection::Up : WheelDirection::Down);
+        report(qAbs(steps.x()), steps.x() > 0 ? WheelDirection::Left : WheelDirection::Right);
     } else if (!m_session->isReadOnly() && m_session->terminal()->isModeEnabled(GhosttyQt::Mode::AlternateScreen)
                && m_session->terminal()->isModeEnabled(GhosttyQt::Mode::AlternateScroll)) {
-        const int steps{wheelSteps(event->pixelDelta(), event->angleDelta(), QGuiApplication::styleHints()->wheelScrollLines())};
+        const int steps{wheelSteps(event->pixelDelta(), event->angleDelta(), false).y()};
 
         for (int i{0}; i < qAbs(steps); ++i) {
             QKeyEvent key(QEvent::KeyPress, steps > 0 ? Qt::Key_Up : Qt::Key_Down, Qt::NoModifier);
@@ -2263,6 +2375,10 @@ void TerminalView::wheelEvent(QWheelEvent *event)
 void TerminalView::focusInEvent(QFocusEvent *event)
 {
     QQuickItem::focusInEvent(event);
+
+    if (m_session) {
+        m_session->acknowledgeProgramStatus();
+    }
 
     if (m_session && m_session->terminal() && m_session->terminal()->isModeEnabled(GhosttyQt::Mode::FocusEvents)) {
         m_session->send(m_session->terminal()->encodeFocus(true));

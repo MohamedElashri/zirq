@@ -55,7 +55,7 @@ Fonts, colors, Option-as-Alt, and bidirectional rendering are configurable in se
 
 Built on [KDE Kwi](https://invent.kde.org/utilities/kwi), Qt Quick, KDE Frameworks,
 and libghostty-vt, with independent development and releases.
-[Development](Development.md) · [Issues](https://github.com/MohamedElashri/zirq/issues)
+[Development](Development.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/MohamedElashri/zirq/issues)
 
 ## Support
 
