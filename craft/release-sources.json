@@ -23,6 +23,16 @@
       ]
     },
     {
+      "package": "kde/frameworks/tier1/kcodecs",
+      "version": "6.31.0",
+      "sources": [
+        {
+          "url": "https://download.kde.org/stable/frameworks/6.31/kcodecs-6.31.0.tar.xz",
+          "sha256": "2d889f4afd881ae3bc532753c7a2758f45842d4ca828a171d52c8f396128d081"
+        }
+      ]
+    },
+    {
       "package": "kde/frameworks/tier1/kconfig",
       "version": "6.31.0",
       "sources": [
@@ -143,12 +153,32 @@
       ]
     },
     {
+      "package": "kde/frameworks/tier2/kcompletion",
+      "version": "6.31.0",
+      "sources": [
+        {
+          "url": "https://download.kde.org/stable/frameworks/6.31/kcompletion-6.31.0.tar.xz",
+          "sha256": "b9b0023059c09fadfd9aa5d6cf40b3fb0a72d9b45e73b2146c29c20dfab35689"
+        }
+      ]
+    },
+    {
       "package": "kde/frameworks/tier2/kcrash",
       "version": "6.31.0",
       "sources": [
         {
           "url": "https://download.kde.org/stable/frameworks/6.31/kcrash-6.31.0.tar.xz",
           "sha256": "8883c740d5de9aea232060f10c7f3bfdc3f83914b2d91d757ce2c8ed535621a6"
+        }
+      ]
+    },
+    {
+      "package": "kde/frameworks/tier2/kjobwidgets",
+      "version": "6.31.0",
+      "sources": [
+        {
+          "url": "https://download.kde.org/stable/frameworks/6.31/kjobwidgets-6.31.0.tar.xz",
+          "sha256": "b734186ed41e8cc84c2a5f9ba61b46075dacf076450dcb78d37a5d01dcd8c69e"
         }
       ]
     },
